@@ -1,0 +1,58 @@
+# Environnement de développement local : docker compose up
+# - front : http://localhost:5173
+# - API   : http://localhost:3000/api/health
+# - base  : localhost:5432 (accessible depuis la machine uniquement)
+#
+# Identifiants de développement seulement. Le serveur de production a les siens,
+# hors du dépôt.
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: anime
+      POSTGRES_PASSWORD: anime
+      POSTGRES_DB: anime_tracker
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U anime -d anime_tracker"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./api
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DATABASE_URL: postgresql://anime:anime@db:5432/anime_tracker
+      PRISMA_HIDE_UPDATE_MESSAGE: "1"
+    # Applique les migrations, génère le client Prisma, puis lance l'API en rechargement à chaud.
+    command: sh -c "npx prisma migrate deploy && npx prisma generate && npm run dev"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./api:/app
+      - /app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    environment:
+      API_URL: http://api:3000
+    command: npm run dev
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+    depends_on:
+      - api
+
+volumes:
+  db-data:
