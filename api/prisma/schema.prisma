@@ -1,0 +1,11 @@
+// Schéma de la base. Les modèles arrivent étape par étape (compte, suivi, liste...).
+// Chaque changement passe par une migration versionnée : npm run prisma:migrate
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
