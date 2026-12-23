@@ -1,0 +1,6 @@
+# Planning personnel
+docs/*.csv
+
+# Organisation interne
+/CLAUDE.md
+docs/Dossier*.md
