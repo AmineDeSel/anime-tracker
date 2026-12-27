@@ -2,18 +2,8 @@ import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { ApiError } from "../api";
 import { useAuth } from "../auth/AuthContext";
+import { safeRedirect } from "../auth/RequireAuth";
 import { Field } from "../components/Field";
-
-/**
- * RG-04 : après la connexion, on ne renvoie que vers une page de l'application
- * (chemin commençant par un seul « / »), jamais vers un autre site.
- */
-export function safeRedirect(from: unknown): string {
-  if (typeof from !== "string" || !from.startsWith("/") || from.startsWith("//") || from.includes("\\")) {
-    return "/ma-liste";
-  }
-  return from;
-}
 
 export function LoginPage() {
   const { login } = useAuth();
