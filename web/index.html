@@ -2,7 +2,16 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- viewport-fit=cover : en mode installé sur iPhone, les marges suivent l'encoche (env(safe-area-inset-*)). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Suivi des animes vus, en cours et à voir." />
+    <meta name="theme-color" content="#2d3a8c" />
+    <!-- ENF-04 : installation sur l'écran d'accueil (PWA). -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Anime tracker" />
     <title>Anime tracker</title>
   </head>
   <body>

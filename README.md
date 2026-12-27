@@ -51,8 +51,24 @@ npm run typecheck        # vérification des types
 npm run prisma:migrate   # crée une migration après un changement de schéma (base lancée)
 ```
 
+## Application installable (PWA, ENF-04)
+
+Le service worker n'est actif que dans la version de production : en dev (`docker compose up`), Vite recharge le code à chaud et la PWA n'est pas installable. Pour la tester en local (l'API doit tourner) :
+
+```sh
+cd web
+npm run build && npm run preview   # http://localhost:4173
+```
+
+- Installation : sur ordinateur, icône d'installation dans la barre d'adresse (Chrome, Edge) ; sur Android, « Ajouter à l'écran d'accueil » ; sur iPhone, Partager puis « Sur l'écran d'accueil ».
+- Hors ligne, l'application s'ouvre et affiche « Vous êtes hors ligne » ; rien n'est enregistré ni affiché tant que le réseau n'est pas revenu.
+- Le service worker ne met en cache que les fichiers de l'application, jamais les réponses de l'API : aucune donnée d'utilisateur ne reste dans le navigateur.
+- Les icônes sont dans `web/public/icons/` ; `icon.svg` est le dessin d'origine.
+
 ## Notes pour la production
 
 - `NODE_ENV=production` : cookie de session `__Host-sid`, réservé au HTTPS (ENF-07).
 - `TRUST_PROXY=1` derrière Nginx, pour que la limitation des tentatives de connexion voie la vraie adresse IP du client.
 - Nginx doit transmettre l'en-tête `Host` d'origine (`proxy_set_header Host $host;`) : l'API le compare à l'en-tête `Origin` pour bloquer les requêtes venant d'autres sites.
+- HTTPS obligatoire pour la PWA (hors `localhost`) : sans lui, ni service worker ni installation.
+- Nginx : servir `web/dist/` ; `sw.js`, `index.html` et `manifest.webmanifest` avec `Cache-Control: no-cache` (pour que les mises à jour soient vues), `assets/` avec un cache long (`max-age=31536000, immutable` : leurs noms changent à chaque version) ; toute autre adresse hors `/api/` renvoie `index.html` (`try_files $uri /index.html;`).

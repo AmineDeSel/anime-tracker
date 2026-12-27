@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router";
 import { AuthProvider } from "./auth/AuthContext";
 import { GuestOnly, RequireAuth } from "./auth/RequireAuth";
 import { Header } from "./components/Header";
+import { OfflineBanner } from "./components/OfflineBanner";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { MyListPage } from "./pages/MyListPage";
@@ -16,6 +17,7 @@ export function App() {
     <AuthProvider>
       <div className="app">
         <Header />
+        <OfflineBanner />
         <main className="app-main">
           <Routes>
             {/* RG-04 : seules l'accueil, l'inscription et la connexion sont publiques. */}
