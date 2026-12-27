@@ -14,7 +14,7 @@ export function testApp(deps: Partial<AppDeps> = {}) {
 }
 
 export async function resetDb() {
-  await prisma.$executeRawUnsafe('TRUNCATE "sessions", "users", "anilist_media", "anilist_queries" RESTART IDENTITY CASCADE');
+  await prisma.$executeRawUnsafe('TRUNCATE "watched_episodes", "user_series", "user_films", "sessions", "users", "anilist_media", "anilist_queries" RESTART IDENTITY CASCADE');
 }
 
 /** Un agent garde les cookies entre les requêtes, comme un navigateur. */

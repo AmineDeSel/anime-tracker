@@ -20,6 +20,9 @@ model User {
   passwordHash String    @map("password_hash")
   createdAt    DateTime  @default(now()) @map("created_at")
   sessions     Session[]
+  series       UserSeries[]
+  episodes     WatchedEpisode[]
+  films        UserFilm[]
 
   @@map("users")
 }
@@ -55,4 +58,66 @@ model AnilistQuery {
   fetchedAt DateTime @map("fetched_at")
 
   @@map("anilist_queries")
+}
+
+// RG-20 : statut d'une série dans ma liste. Une série sans statut n'a pas de ligne.
+enum SeriesStatus {
+  wishlist
+  watching // en cours
+  completed // terminé
+  dropped // arrêté
+
+  @@map("series_status")
+}
+
+// RG-26 : statut d'un film. « Hors liste » = pas de ligne.
+enum FilmStatus {
+  wishlist
+  seen // vu
+
+  @@map("film_status")
+}
+
+// Une série de ma liste, identifiée par l'identifiant AniList de sa première saison.
+// updatedAt est la date de dernière modification de RG-29 : elle est fixée par l'application
+// (pas @updatedAt), parce qu'un changement de statut automatique (RG-22) ne doit pas la modifier.
+model UserSeries {
+  userId    Int          @map("user_id")
+  seriesId  Int          @map("series_id")
+  status    SeriesStatus
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @map("updated_at")
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, seriesId])
+  @@index([userId, updatedAt])
+  @@map("user_series")
+}
+
+// Épisode coché (RG-18) : numéro d'épisode d'une fiche AniList (saison, OAV ou spécial).
+// La série n'est pas stockée : elle se déduit de la fiche, ce qui reste juste si le
+// regroupement AniList évolue.
+model WatchedEpisode {
+  userId    Int      @map("user_id")
+  mediaId   Int      @map("media_id")
+  episode   Int
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, mediaId, episode])
+  @@map("watched_episodes")
+}
+
+// Un film de ma liste (RG-26).
+model UserFilm {
+  userId    Int        @map("user_id")
+  filmId    Int        @map("film_id")
+  status    FilmStatus
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @map("updated_at")
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, filmId])
+  @@index([userId, updatedAt])
+  @@map("user_films")
 }

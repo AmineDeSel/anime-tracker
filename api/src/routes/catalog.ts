@@ -1,9 +1,8 @@
-import { Router, type Request, type Response } from "express";
+import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../auth/middleware.js";
 import type { Catalog } from "../anilist/catalog.js";
 import { GENRE_VALUES, GENRES } from "../anilist/genres.js";
-import { filmDetail, seriesDetail } from "../anilist/details.js";
 import { searchCatalog, type SearchQuery } from "../anilist/search.js";
 import { CatalogUnavailableError } from "../anilist/types.js";
 
@@ -81,30 +80,6 @@ export function catalogRouter(catalog: Catalog): Router {
       throw err;
     }
   });
-
-  // RG-12 à RG-16 : fiches série et film. Un identifiant inconnu donne « Page introuvable ».
-  const idSchema = z.coerce.number().int().positive().max(2_147_483_647);
-  const detailRoute = (load: (catalog: Catalog, id: number) => Promise<unknown>) =>
-    async (req: Request, res: Response) => {
-      const id = idSchema.safeParse(req.params.id);
-      if (!id.success || !/^\d+$/.test(String(req.params.id))) {
-        res.status(404).json({ error: "Page introuvable" });
-        return;
-      }
-      try {
-        const detail = await load(catalog, id.data);
-        if (!detail) res.status(404).json({ error: "Page introuvable" });
-        else res.json(detail);
-      } catch (err) {
-        if (err instanceof CatalogUnavailableError) {
-          res.status(503).json({ error: err.message }); // ENF-05
-          return;
-        }
-        throw err;
-      }
-    };
-  router.get("/series/:id", requireAuth, detailRoute(seriesDetail));
-  router.get("/films/:id", requireAuth, detailRoute(filmDetail));
 
   return router;
 }

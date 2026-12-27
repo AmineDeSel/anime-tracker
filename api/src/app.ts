@@ -6,6 +6,7 @@ import { authRouter, type AuthLimits } from "./auth/routes.js";
 import type { Catalog } from "./anilist/catalog.js";
 import { catalogRouter } from "./routes/catalog.js";
 import { healthRouter, type DbCheck } from "./routes/health.js";
+import { trackingRouter } from "./routes/tracking.js";
 import { sameOrigin } from "./security/sameOrigin.js";
 
 export interface AppDeps {
@@ -34,6 +35,7 @@ export function createApp(deps: AppDeps) {
   app.use("/api", loadUser);
   app.use("/api/auth", authRouter(deps.authLimits));
   app.use("/api", catalogRouter(deps.catalog));
+  app.use("/api", trackingRouter(deps.catalog));
 
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Ressource introuvable" });
