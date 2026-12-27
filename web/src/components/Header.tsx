@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 
@@ -9,11 +10,18 @@ export function Header() {
   const onList = location.pathname === "/ma-liste";
   const onWishlist = onList && new URLSearchParams(location.search).get("statut") === "wishlist";
 
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+
   async function onLogout() {
+    setLogoutError(null);
     // D'abord l'accueil (page publique), puis la fermeture de la session : sinon la page
     // protégée affichée redirigerait vers la connexion entre-temps.
     navigate("/", { replace: true });
-    await logout();
+    try {
+      await logout();
+    } catch {
+      setLogoutError("Déconnexion impossible : vérifiez votre connexion et réessayez.");
+    }
   }
 
   return (
@@ -38,6 +46,11 @@ export function Header() {
             <button type="button" className="link-button" onClick={onLogout}>
               Se déconnecter
             </button>
+            {logoutError && (
+              <span className="header-error" role="alert">
+                {logoutError}
+              </span>
+            )}
           </>
         ) : user === null ? (
           <>
