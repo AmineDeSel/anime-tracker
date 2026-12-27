@@ -4,7 +4,7 @@
 
 ## Statut du document
 
-Version 1.5 du 27 décembre 2026. La version 1.1 a été réécrite par le PO après la perte de la version 1.0. Les décisions de la V1.0 sont reprises ; la numérotation des RG et des hypothèses est nouvelle.
+Version 1.6 du 27 décembre 2026. La version 1.1 a été réécrite par le PO après la perte de la version 1.0. Les décisions de la V1.0 sont reprises ; la numérotation des RG et des hypothèses est nouvelle.
 
 | Rôle | Qui | Responsabilité |
 | --- | --- | --- |
@@ -38,9 +38,9 @@ Hors périmètre V1 : amis et visibilité des listes, annonces de suites, notes 
 | Terme | Définition |
 | --- | --- |
 | Fiche AniList | Une entrée du catalogue AniList : une saison, un film, un OAV ou un spécial |
-| Saison | Fiche AniList de format série TV (ou ONA) |
+| Saison | Fiche AniList de format série TV (ou ONA, ou TV_SHORT pour les épisodes courts) |
 | OAV / spécial | Fiche AniList de format OVA ou SPECIAL |
-| Série | Regroupement fait par l'application : des saisons reliées par une relation suite ou préquelle, plus leurs OAV et spéciaux |
+| Série | Regroupement fait par l'application : des saisons reliées par une relation suite ou préquelle, directement ou par l'intermédiaire d'un film, d'un OAV ou d'un spécial, plus leurs OAV et spéciaux |
 | Film | Fiche AniList de format MOVIE, toujours traitée comme une entité à part |
 | Spin-off | Fiche reliée par une relation spin-off ; elle démarre sa propre série |
 | Épisode sorti | Épisode dont la date de diffusion, selon AniList, est passée |
@@ -63,15 +63,15 @@ La V1 compte 38 règles, numérotées RG-01 à RG-38 et regroupées par module. 
 
 ### Recherche
 
-- **RG-07** La recherche se fait par nom ou par genre, avec un filtre année optionnel.
-- **RG-08** La recherche par nom porte sur les titres romaji, anglais et natif, et nécessite au moins 2 caractères. Un titre correspond s'il contient le texte saisi, sans distinction entre majuscules et minuscules.
-- **RG-09** Les résultats affichent une seule entrée par série. Chaque film a sa propre entrée.
-- **RG-10** Chaque résultat affiche le titre, l'image, le type (série ou film) et l'année de début.
-- **RG-11** Les résultats sont paginés par 20. Sans résultat, le message « Aucun résultat » s'affiche.
+- **RG-07** La recherche se fait par nom ou par genre, avec un filtre année optionnel. Le filtre accepte une année de 4 chiffres, de 1900 à l'année en cours plus 5 ; sinon, il affiche « Année invalide. ».
+- **RG-08** La recherche par nom porte sur les titres romaji, anglais et natif, et nécessite au moins 2 caractères. Un titre correspond s'il contient le texte saisi, sans tenir compte des majuscules ni des accents (« pokemon » trouve « Pokémon »). Les espaces en début et en fin de saisie ne comptent pas ; une saisie trop courte affiche « Saisissez au moins 2 caractères. ». La saisie fait au plus 100 caractères. Limite connue : seuls les titres renvoyés par la recherche AniList peuvent apparaître.
+- **RG-09** Les résultats affichent une seule entrée par série. Chaque film a sa propre entrée. Une série apparaît dès qu'une de ses fiches correspond à la recherche.
+- **RG-10** Chaque résultat affiche le titre, l'image, le type (série ou film) et l'année de début. Le titre affiché est le titre anglais, sinon romaji, sinon natif. Pour une série, le titre, l'image et l'année sont ceux de sa première saison. Une année inconnue s'affiche « Année inconnue ».
+- **RG-11** Les résultats sont paginés par 20. Sans résultat, le message « Aucun résultat » s'affiche. Les résultats d'une recherche par nom suivent l'ordre de pertinence d'AniList ; ceux d'une recherche par genre, la popularité décroissante. La pagination propose « Page précédente » et « Page suivante » et indique « Page N », sans nombre total de pages.
 
 ### Fiche série
 
-- **RG-12** Une série regroupe les saisons reliées entre elles par une relation suite ou préquelle, ainsi que leurs OAV et spéciaux.
+- **RG-12** Une série regroupe les saisons reliées entre elles par une relation suite ou préquelle, ainsi que leurs OAV et spéciaux. Deux saisons reliées par l'intermédiaire d'un film, d'un OAV ou d'un spécial (saison 1 → film → saison 2) font partie de la même série ; le film reste hors de la série (RG-15).
 - **RG-13** Une fiche reliée par une relation spin-off forme sa propre série. La fiche série affiche un lien vers elle.
 - **RG-14** La fiche série affiche le titre, l'image, le synopsis, les genres, les saisons puis les OAV et spéciaux par ordre de diffusion, et le statut de l'utilisateur. Les épisodes de chaque saison, OAV ou spécial s'affichent sur cette fiche, où l'utilisateur les coche. Pour une série sans statut, la fiche affiche « Pas dans ma liste ».
 - **RG-15** Les films reliés à la série ne font pas partie de la série. La fiche série affiche un lien vers chacun d'eux.
@@ -130,33 +130,34 @@ L'application est un site web utilisable sur téléphone et sur ordinateur, héb
 - **ENF-02** Toutes les pages sont utilisables sans défilement horizontal pour une largeur d'écran de 360 à 1920 pixels.
 - **ENF-03** Navigateurs supportés : dernières versions de Chrome, Firefox et Edge sur ordinateur, Chrome sur Android, Safari sur iOS.
 - **ENF-04** L'application peut être ajoutée à l'écran d'accueil d'un téléphone (PWA).
-- **ENF-05** Si AniList ne répond pas ou refuse une requête, l'application affiche les données en cache si elles existent. Sinon, elle affiche « Catalogue momentanément indisponible, réessayez dans une minute ». Les données de l'utilisateur restent consultables.
+- **ENF-05** Si AniList ne répond pas ou refuse une requête, l'application affiche les données en cache si elles existent. Sinon, elle affiche « Catalogue momentanément indisponible, réessayez dans une minute ». Les données de l'utilisateur restent consultables. Aucun avertissement n'indique que les données affichées viennent du cache.
 - **ENF-06** Les mots de passe sont stockés hachés, jamais en clair.
 - **ENF-07** L'application n'est accessible qu'en HTTPS.
 - **ENF-08** Après 10 échecs de connexion en 15 minutes depuis une même adresse IP, la connexion est refusée avec le message « Trop de tentatives. Réessayez dans quelques minutes. » jusqu'à la fin de la fenêtre de 15 minutes. Les connexions réussies ne comptent pas. Au-delà de 20 inscriptions en une heure depuis une même adresse IP, l'inscription est refusée avec le même message.
 
 ## Hypothèses du PO à challenger
 
-Ces choix ont été faits par le PO sans validation. La QA peut les contester pendant la revue ; ceux qu'on garde deviendront des règles. H4 et H9 ont été abandonnées en 1.3 et H11 a été ajoutée. En 1.4, H5 est intégrée à RG-19 et H10 est reformulée.
+Ces choix ont été faits par le PO sans validation. La QA peut les contester pendant la revue ; ceux qu'on garde deviendront des règles. H4 et H9 ont été abandonnées en 1.3 et H11 a été ajoutée. En 1.4, H5 est intégrée à RG-19 et H10 est reformulée. En 1.6, H1, H6, H7 et H11 sont précisées.
 
 | # | Hypothèse | Règles concernées |
 | --- | --- | --- |
-| H1 | Un OAV ou un spécial est rattaché à une série s'il a une relation AniList, de n'importe quel type, avec l'une de ses saisons. | RG-12 |
+| H1 | Un OAV ou un spécial est rattaché à une série s'il a une relation AniList, de n'importe quel type, avec l'une de ses saisons, ou avec un OAV ou un spécial déjà rattaché à cette série. S'il est relié à deux séries, il rejoint celle de la saison reliée la plus ancienne. | RG-12 |
 | H2 | Les fiches AniList marquées « adulte » sont exclues du catalogue. | RG-07 |
 | H3 | Les données AniList sont mises en cache dans la base de l'application et rafraîchies quand elles ont plus de 24 heures. | RG-19, RG-22 |
 | H4 | Abandonnée en 1.3 : les OAV et spéciaux ne comptent plus dans le calcul. | RG-22, RG-28 |
 | H5 | Intégrée à RG-19 en 1.4 : les épisodes sortis sont déduits du prochain épisode annoncé quand le nombre d'épisodes est inconnu. | RG-17, RG-19 |
-| H6 | Le filtre année retient une série si l'une de ses saisons a démarré cette année-là. | RG-07 |
-| H7 | La recherche par genre propose la liste fixe des genres AniList. | RG-07 |
+| H6 | Le filtre année retient une série si l'une de ses saisons a démarré cette année-là ; un OAV ou un spécial ne suffit pas. Il retient un film d'après son année de début. | RG-07 |
+| H7 | La recherche par genre propose la liste fixe des genres AniList, traduits en français, sans « Hentai » (H2). | RG-07 |
 | H8 | Les animes sélectionnés pour les suggestions peuvent être pris hors de ma liste, depuis la recherche. | RG-35 |
 | H9 | Abandonnée en 1.3 : un film peut être relié à plusieurs séries. | RG-15, RG-16 |
 | H10 | L'ajout d'un élément à ma liste n'est jamais refusé à cause du nombre d'éléments qu'elle contient (reformulée en 1.4). | RG-27 |
-| H11 | Un OAV ou un spécial qui n'est relié à aucune saison forme sa propre série. Ses épisodes comptent alors comme ceux d'une saison. | RG-12, RG-22, RG-28 |
+| H11 | Un OAV ou un spécial qui n'est relié à aucune saison, ni directement ni par d'autres OAV ou spéciaux, forme sa propre série. Ses épisodes comptent alors comme ceux d'une saison. | RG-12, RG-22, RG-28 |
 
 ## Historique du document
 
 | Version | Date | Auteur | Changement |
 | --- | --- | --- | --- |
+| 1.6 | 27 décembre 2026 | PO | Réponses aux questions du dev sur la recherche et les fiches (Q-08 à Q-17 de `questions-dev.md`) : glossaire (saison, série), RG-07 (années acceptées), RG-08 (accents, espaces, message, longueur maximale, limite connue), RG-09 (série trouvée par une de ses fiches), RG-10 (titre affiché, année inconnue), RG-11 (ordre, pagination), RG-12 (saisons reliées par un film ou un OAV), ENF-05 (pas d'avertissement) ; H1, H6, H7 et H11 précisées |
 | 1.5 | 27 décembre 2026 | PO | Réponses aux questions du dev sur le compte (Q-01 à Q-07 de `questions-dev.md`) : RG-01 (majuscules, lettres, après l'inscription, messages), RG-02 (128 caractères, lettres, espaces, messages), RG-04 (adresse inconnue, page après connexion, utilisateur connecté), RG-06 (durée de session, après la déconnexion), RG-38 (majuscules) ; ajout d'ENF-08 (limite de tentatives) |
 | 1.4 | 27 décembre 2026 | PO | Réponses aux questions de la QA sur les critères d'acceptation : RG-05 (accès refusé), RG-21 (renvoi à RG-22), RG-14 (série sans statut), RG-19 (nombre d'épisodes inconnu), RG-22 (priorité sur RG-21, réévaluation automatique), RG-23 (OAV et décochage complet), RG-24 (arrêt), RG-27 (filtre vide, pas de pagination), RG-28 (saison en diffusion), RG-29 (date de dernière modification) ; H5 intégrée à RG-19, H10 reformulée |
 | 1.3 | 21 décembre 2026 | PO | Suite à la revue QA : ajout de RG-38 (connexion) ; RG-08 (correspondance des titres), RG-14 (épisodes sur la fiche), RG-16 (plusieurs séries reliées), RG-21 (reprise d'une série arrêtée), RG-22, RG-23 et RG-28 (OAV et spéciaux exclus du calcul) ; H4 et H9 abandonnées, H11 ajoutée |
