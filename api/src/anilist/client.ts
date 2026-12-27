@@ -72,6 +72,7 @@ interface RawMedia {
 export function plainText(html: string | null): string | null {
   if (!html) return null;
   const text = html
+    .replace(/\r\n?/g, "\n")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<[^>]*>/g, "")
     .replace(/&amp;/g, "&")
@@ -79,6 +80,7 @@ export function plainText(html: string | null): string | null {
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#0?39;/g, "'")
+    .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
   return text || null;

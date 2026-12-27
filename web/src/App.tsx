@@ -8,6 +8,8 @@ import { MyListPage } from "./pages/MyListPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { SearchPage } from "./pages/SearchPage";
+import { SeriesPage } from "./pages/SeriesPage";
+import { FilmPage } from "./pages/FilmPage";
 
 export function App() {
   return (
@@ -22,6 +24,8 @@ export function App() {
             <Route path="/connexion" element={<GuestOnly><LoginPage /></GuestOnly>} />
             <Route path="/ma-liste" element={<RequireAuth><MyListPage /></RequireAuth>} />
             <Route path="/recherche" element={<RequireAuth><SearchPage /></RequireAuth>} />
+            <Route path="/serie/:id" element={<RequireAuth><SeriesPage /></RequireAuth>} />
+            <Route path="/film/:id" element={<RequireAuth><FilmPage /></RequireAuth>} />
             <Route path="*" element={<RequireAuth><NotFoundPage /></RequireAuth>} />
           </Routes>
         </main>
