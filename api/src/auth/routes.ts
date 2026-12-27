@@ -20,7 +20,7 @@ export interface AuthLimits {
 export function authRouter(limits: AuthLimits): Router {
   const router = Router();
 
-  // Protection contre le force brute (Q-04) : seules les tentatives échouées sont comptées.
+  // ENF-08 : protection contre le force brute ; seules les tentatives échouées sont comptées.
   const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: limits.loginFailures,
@@ -37,7 +37,7 @@ export function authRouter(limits: AuthLimits): Router {
     message: { error: TOO_MANY },
   });
 
-  // RG-01, RG-02 : inscription. Le compte créé est connecté directement (Q-02).
+  // RG-01, RG-02 : inscription. Le compte créé est connecté directement.
   router.post("/register", registerLimiter, async (req, res) => {
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success) {

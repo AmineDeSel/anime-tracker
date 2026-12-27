@@ -4,6 +4,10 @@ import { createApp } from "./app.js";
 
 const app = createApp({
   trustProxy: config.TRUST_PROXY,
+  authLimits: {
+    loginFailures: config.LOGIN_MAX_FAILURES,
+    registrations: config.REGISTER_MAX_PER_HOUR,
+  },
   checkDb: async () => {
     await prisma.$queryRaw`SELECT 1`;
   },

@@ -30,6 +30,9 @@ services:
       PORT: 3000
       DATABASE_URL: postgresql://anime:anime@db:5432/anime_tracker
       PRISMA_HIDE_UPDATE_MESSAGE: "1"
+      # ENF-08 : seuils réglables, par exemple LOGIN_MAX_FAILURES=1000 docker compose up
+      LOGIN_MAX_FAILURES: ${LOGIN_MAX_FAILURES:-10}
+      REGISTER_MAX_PER_HOUR: ${REGISTER_MAX_PER_HOUR:-20}
     # Applique les migrations, génère le client Prisma, puis lance l'API en rechargement à chaud.
     command: sh -c "scripts/install-deps.sh && npx prisma migrate deploy && npx prisma generate && npm run dev"
     ports:

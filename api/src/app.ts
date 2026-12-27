@@ -10,10 +10,8 @@ export interface AppDeps {
   checkDb: DbCheck;
   /** Nombre de proxys de confiance (Nginx en production). */
   trustProxy?: number;
-  authLimits?: AuthLimits;
+  authLimits: AuthLimits;
 }
-
-const DEFAULT_LIMITS: AuthLimits = { loginFailures: 10, registrations: 20 };
 
 export function createApp(deps: AppDeps) {
   const app = express();
@@ -31,7 +29,7 @@ export function createApp(deps: AppDeps) {
 
   // Toutes les routes suivantes connaissent l'utilisateur connecté, s'il y en a un.
   app.use("/api", loadUser);
-  app.use("/api/auth", authRouter(deps.authLimits ?? DEFAULT_LIMITS));
+  app.use("/api/auth", authRouter(deps.authLimits));
 
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Ressource introuvable" });
