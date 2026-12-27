@@ -4,7 +4,7 @@
 
 ## Statut du document
 
-Version 1.3 du 21 décembre 2026. La version 1.1 a été réécrite par le PO après la perte de la version 1.0. Les décisions de la V1.0 sont reprises ; la numérotation des RG et des hypothèses est nouvelle.
+Version 1.4 du 27 décembre 2026. La version 1.1 a été réécrite par le PO après la perte de la version 1.0. Les décisions de la V1.0 sont reprises ; la numérotation des RG et des hypothèses est nouvelle.
 
 | Rôle | Qui | Responsabilité |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ La V1 compte 38 règles, numérotées RG-01 à RG-38 et regroupées par module. 
 - **RG-02** Le mot de passe fait au moins 8 caractères et contient au moins une lettre et un chiffre.
 - **RG-03** En cas d'échec de connexion, le message est « Identifiant ou mot de passe incorrect », sans préciser lequel des deux est faux.
 - **RG-04** Toutes les pages sauf l'accueil, l'inscription et la connexion nécessitent d'être connecté. Un visiteur non connecté est redirigé vers la connexion.
-- **RG-05** Un utilisateur ne peut consulter ni modifier les données d'un autre utilisateur.
+- **RG-05** Un utilisateur ne peut consulter ni modifier les données d'un autre utilisateur. Une tentative affiche « Page introuvable » et ne modifie rien.
 - **RG-06** L'utilisateur peut se déconnecter à tout moment.
 - **RG-38** Un utilisateur qui saisit son nom d'utilisateur et son mot de passe corrects est connecté.
 
@@ -73,7 +73,7 @@ La V1 compte 38 règles, numérotées RG-01 à RG-38 et regroupées par module. 
 
 - **RG-12** Une série regroupe les saisons reliées entre elles par une relation suite ou préquelle, ainsi que leurs OAV et spéciaux.
 - **RG-13** Une fiche reliée par une relation spin-off forme sa propre série. La fiche série affiche un lien vers elle.
-- **RG-14** La fiche série affiche le titre, l'image, le synopsis, les genres, les saisons puis les OAV et spéciaux par ordre de diffusion, et le statut de l'utilisateur. Les épisodes de chaque saison, OAV ou spécial s'affichent sur cette fiche, où l'utilisateur les coche.
+- **RG-14** La fiche série affiche le titre, l'image, le synopsis, les genres, les saisons puis les OAV et spéciaux par ordre de diffusion, et le statut de l'utilisateur. Les épisodes de chaque saison, OAV ou spécial s'affichent sur cette fiche, où l'utilisateur les coche. Pour une série sans statut, la fiche affiche « Pas dans ma liste ».
 - **RG-15** Les films reliés à la série ne font pas partie de la série. La fiche série affiche un lien vers chacun d'eux.
 
 ### Fiche film
@@ -84,15 +84,15 @@ La V1 compte 38 règles, numérotées RG-01 à RG-38 et regroupées par module. 
 
 - **RG-17** Les épisodes de chaque saison, OAV ou spécial sont numérotés de 1 à N.
 - **RG-18** L'utilisateur coche ou décoche librement les épisodes, dans n'importe quel ordre.
-- **RG-19** Pour une saison en diffusion, seuls les épisodes sortis sont cochables. Les suivants sont affichés mais désactivés.
+- **RG-19** Pour une saison en diffusion, seuls les épisodes sortis sont cochables. Les suivants sont affichés mais désactivés. Si AniList ne donne pas le nombre d'épisodes, les épisodes sortis sont déduits du prochain épisode annoncé ; si AniList ne donne ni l'un ni l'autre, aucun épisode n'est affiché.
 
 ### Statuts d'une série
 
 - **RG-20** Une série a l'un des statuts suivants : wishlist, en cours, terminé, arrêté. Une série sans statut n'est pas dans ma liste.
-- **RG-21** Quand l'utilisateur coche un épisode d'une série sans statut, en wishlist ou arrêtée, la série passe en cours.
-- **RG-22** Quand tous les épisodes des saisons de la série sont cochés et qu'aucune de ses saisons n'est en diffusion, la série passe à terminé. Les OAV et spéciaux ne comptent pas.
-- **RG-23** Quand l'utilisateur décoche un épisode d'une saison d'une série terminée, la série repasse en cours.
-- **RG-24** L'utilisateur peut passer manuellement une série en cours à arrêté.
+- **RG-21** Quand l'utilisateur coche un épisode d'une série sans statut, en wishlist ou arrêtée, la série passe en cours, sauf si RG-22 s'applique.
+- **RG-22** Quand tous les épisodes des saisons de la série sont cochés et qu'aucune de ses saisons n'est en diffusion, la série passe à terminé. Les OAV et spéciaux ne comptent pas. Cette règle l'emporte sur RG-21 : une série sans statut, en wishlist ou arrêtée dont l'utilisateur coche le dernier épisode manquant de ses saisons, alors qu'aucune n'est en diffusion, passe directement à terminé. La condition est aussi réévaluée à chaque rafraîchissement des données AniList : une série dont la dernière saison termine sa diffusion passe alors à terminé sans action de l'utilisateur.
+- **RG-23** Quand l'utilisateur décoche un épisode d'une saison d'une série terminée, la série repasse en cours. Décocher un épisode d'OAV ou de spécial ne change pas le statut. Une série en cours reste en cours même si tous ses épisodes sont décochés.
+- **RG-24** L'utilisateur peut passer manuellement une série en cours à arrêté. Ce choix n'est proposé que pour une série en cours. Une série arrêtée conserve ses épisodes cochés.
 - **RG-25** L'utilisateur peut retirer une série de sa liste après confirmation. Son statut et ses épisodes cochés sont alors supprimés.
 
 ### Statuts d'un film
@@ -101,9 +101,9 @@ La V1 compte 38 règles, numérotées RG-01 à RG-38 et regroupées par module. 
 
 ### Ma liste
 
-- **RG-27** Ma liste affiche les séries et les films ayant un statut, filtrables par statut.
-- **RG-28** Pour chaque série, ma liste affiche la progression sous la forme « x / y épisodes vus ». Seuls les épisodes des saisons sont comptés, pas ceux des OAV et spéciaux.
-- **RG-29** Ma liste est triée par date de dernière modification, de la plus récente à la plus ancienne.
+- **RG-27** Ma liste affiche les séries et les films ayant un statut, filtrables par statut. Un filtre sans résultat affiche « Aucun élément ». Ma liste n'est pas paginée.
+- **RG-28** Pour chaque série, ma liste affiche la progression sous la forme « x / y épisodes vus ». Seuls les épisodes des saisons sont comptés, pas ceux des OAV et spéciaux. Pour une saison en diffusion, y compte le nombre total d'épisodes annoncé par AniList ou, s'il est inconnu, le nombre d'épisodes sortis.
+- **RG-29** Ma liste est triée par date de dernière modification, de la plus récente à la plus ancienne. La date de dernière modification d'un élément change quand l'utilisateur l'ajoute à sa liste, coche ou décoche un de ses épisodes, ou change son statut. Un changement de statut automatique (RG-22) ne la modifie pas.
 
 ### Wishlist
 
@@ -136,7 +136,7 @@ L'application est un site web utilisable sur téléphone et sur ordinateur, héb
 
 ## Hypothèses du PO à challenger
 
-Ces choix ont été faits par le PO sans validation. La QA peut les contester pendant la revue ; ceux qu'on garde deviendront des règles. H4 et H9 ont été abandonnées en 1.3 et H11 a été ajoutée.
+Ces choix ont été faits par le PO sans validation. La QA peut les contester pendant la revue ; ceux qu'on garde deviendront des règles. H4 et H9 ont été abandonnées en 1.3 et H11 a été ajoutée. En 1.4, H5 est intégrée à RG-19 et H10 est reformulée.
 
 | # | Hypothèse | Règles concernées |
 | --- | --- | --- |
@@ -144,18 +144,19 @@ Ces choix ont été faits par le PO sans validation. La QA peut les contester pe
 | H2 | Les fiches AniList marquées « adulte » sont exclues du catalogue. | RG-07 |
 | H3 | Les données AniList sont mises en cache dans la base de l'application et rafraîchies quand elles ont plus de 24 heures. | RG-19, RG-22 |
 | H4 | Abandonnée en 1.3 : les OAV et spéciaux ne comptent plus dans le calcul. | RG-22, RG-28 |
-| H5 | Une saison dont AniList ne donne pas le nombre d'épisodes n'a aucun épisode cochable. | RG-17, RG-19 |
+| H5 | Intégrée à RG-19 en 1.4 : les épisodes sortis sont déduits du prochain épisode annoncé quand le nombre d'épisodes est inconnu. | RG-17, RG-19 |
 | H6 | Le filtre année retient une série si l'une de ses saisons a démarré cette année-là. | RG-07 |
 | H7 | La recherche par genre propose la liste fixe des genres AniList. | RG-07 |
 | H8 | Les animes sélectionnés pour les suggestions peuvent être pris hors de ma liste, depuis la recherche. | RG-35 |
 | H9 | Abandonnée en 1.3 : un film peut être relié à plusieurs séries. | RG-15, RG-16 |
-| H10 | Ma liste n'a pas de taille maximale. | RG-27 |
+| H10 | L'ajout d'un élément à ma liste n'est jamais refusé à cause du nombre d'éléments qu'elle contient (reformulée en 1.4). | RG-27 |
 | H11 | Un OAV ou un spécial qui n'est relié à aucune saison forme sa propre série. Ses épisodes comptent alors comme ceux d'une saison. | RG-12, RG-22, RG-28 |
 
 ## Historique du document
 
 | Version | Date | Auteur | Changement |
 | --- | --- | --- | --- |
+| 1.4 | 27 décembre 2026 | PO | Réponses aux questions de la QA sur les critères d'acceptation : RG-05 (accès refusé), RG-21 (renvoi à RG-22), RG-14 (série sans statut), RG-19 (nombre d'épisodes inconnu), RG-22 (priorité sur RG-21, réévaluation automatique), RG-23 (OAV et décochage complet), RG-24 (arrêt), RG-27 (filtre vide, pas de pagination), RG-28 (saison en diffusion), RG-29 (date de dernière modification) ; H5 intégrée à RG-19, H10 reformulée |
 | 1.3 | 21 décembre 2026 | PO | Suite à la revue QA : ajout de RG-38 (connexion) ; RG-08 (correspondance des titres), RG-14 (épisodes sur la fiche), RG-16 (plusieurs séries reliées), RG-21 (reprise d'une série arrêtée), RG-22, RG-23 et RG-28 (OAV et spéciaux exclus du calcul) ; H4 et H9 abandonnées, H11 ajoutée |
 | 1.2 | 12 novembre 2026 | PO | Ajout des exigences non fonctionnelles ENF-01 à ENF-07 (usage mobile, hébergement, indisponibilité d'AniList) ; H3 : cache en base |
 | 1.1 | 12 novembre 2026 | PO | Réécriture après perte de la 1.0, nouvelle numérotation des RG et des hypothèses |
