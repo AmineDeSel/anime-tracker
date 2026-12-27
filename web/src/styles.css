@@ -192,6 +192,7 @@ a {
 
 .field input {
   width: 100%;
+  min-height: 2.75rem; /* ENF-02 : 44 px au doigt */
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -249,6 +250,8 @@ a {
 .search-mode label {
   display: inline-flex;
   align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
   gap: 0.35rem;
 }
 
@@ -268,6 +271,7 @@ a {
 }
 
 .field select {
+  min-height: 2.75rem;
   width: 100%;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--border);
@@ -496,8 +500,9 @@ a {
 }
 
 .links a {
-  display: inline-block;
-  padding: 0.3rem 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
 }
 
 /* Statut et suivi */
