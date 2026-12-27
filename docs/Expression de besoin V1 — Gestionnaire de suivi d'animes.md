@@ -4,7 +4,7 @@
 
 ## Statut du document
 
-Version 1.8 du 27 décembre 2026. La version 1.1 a été réécrite par le PO après la perte de la version 1.0. Les décisions de la V1.0 sont reprises ; la numérotation des RG et des hypothèses est nouvelle.
+Version 1.9 du 27 décembre 2026. La version 1.1 a été réécrite par le PO après la perte de la version 1.0. Les décisions de la V1.0 sont reprises ; la numérotation des RG et des hypothèses est nouvelle.
 
 | Rôle | Qui | Responsabilité |
 | --- | --- | --- |
@@ -101,14 +101,14 @@ La V1 compte 38 règles, numérotées RG-01 à RG-38 et regroupées par module. 
 
 ### Ma liste
 
-- **RG-27** Ma liste affiche les séries et les films ayant un statut, filtrables par statut. Un filtre sans résultat affiche « Aucun élément ». Ma liste n'est pas paginée.
-- **RG-28** Pour chaque série, ma liste affiche la progression sous la forme « x / y épisodes vus ». Seuls les épisodes des saisons sont comptés, pas ceux des OAV et spéciaux. Pour une saison en diffusion, y compte le nombre total d'épisodes annoncé par AniList ou, s'il est inconnu, le nombre d'épisodes sortis. La progression affichée sur la fiche série suit le même calcul : le prochain épisode annoncé n'est pas compté.
-- **RG-29** Ma liste est triée par date de dernière modification, de la plus récente à la plus ancienne. La date de dernière modification d'un élément change quand l'utilisateur l'ajoute à sa liste, coche ou décoche un de ses épisodes, ou change son statut. Un changement de statut automatique (RG-22) ne la modifie pas. Cocher un épisode déjà coché ne change ni l'épisode ni cette date.
+- **RG-27** Ma liste affiche les séries et les films ayant un statut, filtrables par statut. Un filtre sans résultat affiche « Aucun élément ». Ma liste n'est pas paginée. Les filtres proposés sont Tout, Wishlist, En cours, Terminé, Arrêté et Vu : Wishlist concerne les séries et les films, Vu les films seulement, En cours, Terminé et Arrêté les séries seulement. Le filtre choisi figure dans l'adresse de la page ; un filtre inconnu affiche toute la liste. Chaque élément affiche son image, son titre (lien vers sa fiche), son type, son année de début et son statut ; le nombre d'éléments affichés est indiqué au-dessus de la liste. Une liste vide sans filtre affiche « Aucun élément » et un lien « Rechercher un anime ». Un élément dont la fiche a disparu du catalogue AniList (supprimée, ou devenue adulte, H2) n'est plus affiché ; son suivi est conservé et réapparaît si la fiche revient.
+- **RG-28** Pour chaque série, ma liste affiche la progression sous la forme « x / y épisodes vus ». Seuls les épisodes des saisons sont comptés, pas ceux des OAV et spéciaux. Pour une saison en diffusion, y compte le nombre total d'épisodes annoncé par AniList ou, s'il est inconnu, le nombre d'épisodes sortis. La progression affichée sur la fiche série suit le même calcul : le prochain épisode annoncé n'est pas compté. Un épisode coché qu'AniList ne compte plus n'est pas compté : x ne dépasse jamais y.
+- **RG-29** Ma liste est triée par date de dernière modification, de la plus récente à la plus ancienne. La date de dernière modification d'un élément change quand l'utilisateur l'ajoute à sa liste, coche ou décoche un de ses épisodes, ou change son statut. Un changement de statut automatique (RG-22) ne la modifie pas. Cocher un épisode déjà coché ne change ni l'épisode ni cette date. Deux éléments modifiés au même instant sont affichés séries d'abord, puis par identifiant AniList.
 
 ### Wishlist
 
-- **RG-30** L'utilisateur ajoute en wishlist une série sans statut ou un film hors liste, depuis sa fiche ou depuis les résultats de recherche. L'ajout en wishlist d'une série qui a déjà un statut est refusé avec le message « Cette série est déjà dans votre liste. ».
-- **RG-31** La wishlist est la vue de ma liste filtrée sur le statut wishlist.
+- **RG-30** L'utilisateur ajoute en wishlist une série sans statut ou un film hors liste, depuis sa fiche ou depuis les résultats de recherche. L'ajout en wishlist d'une série qui a déjà un statut est refusé avec le message « Cette série est déjà dans votre liste. ». Un résultat de recherche déjà dans ma liste affiche « Dans ma liste : statut » à la place du bouton « Ajouter à ma wishlist ».
+- **RG-31** La wishlist est la vue de ma liste filtrée sur le statut wishlist. Un lien « Wishlist » dans l'en-tête mène à cette vue, intitulée « Ma wishlist ».
 
 ### Favoris
 
@@ -157,6 +157,7 @@ Ces choix ont été faits par le PO sans validation. La QA peut les contester pe
 
 | Version | Date | Auteur | Changement |
 | --- | --- | --- | --- |
+| 1.9 | 27 décembre 2026 | PO | Réponses aux questions du dev sur ma liste (Q-32 à Q-36) : RG-27 (filtres, contenu d'un élément, liste vide, fiche disparue), RG-28 (épisode en trop), RG-29 (égalité de dates), RG-30 (résultat déjà dans ma liste), RG-31 (accès à la wishlist) |
 | 1.8 | 27 décembre 2026 | PO | Réponses aux questions du dev sur le suivi des épisodes et des statuts (Q-24 à Q-31) : RG-19 (cas de diffusion, refus), RG-21 (OAV, reprise d'une série arrêtée), RG-22 (réévaluation des séries en cours à l'affichage, saisons inconnues ou à venir), RG-23 (série terminée), RG-24, RG-25, RG-26, RG-29 et RG-30 (messages, confirmations, double envoi), RG-28 (progression de la fiche) |
 | 1.7 | 27 décembre 2026 | PO | Réponses aux questions du dev sur les fiches (Q-18 à Q-23) et suite de Q-14 : RG-08 (200 fiches au plus), RG-12 (une seule fiche intermédiaire, relations AniList reprises telles quelles), RG-13 (spin-off, libellé des liens), RG-14 (genres, synopsis), RG-15 et RG-16 (libellé des liens), RG-16 (film hors liste) ; H1 exclut le spin-off |
 | 1.6 | 27 décembre 2026 | PO | Réponses aux questions du dev sur la recherche et les fiches (Q-08 à Q-17 de `questions-dev.md`) : glossaire (saison, série), RG-07 (années acceptées), RG-08 (accents, espaces, message, longueur maximale, limite connue), RG-09 (série trouvée par une de ses fiches), RG-10 (titre affiché, année inconnue), RG-11 (ordre, pagination), RG-12 (saisons reliées par un film ou un OAV), ENF-05 (pas d'avertissement) ; H1, H6, H7 et H11 précisées |
