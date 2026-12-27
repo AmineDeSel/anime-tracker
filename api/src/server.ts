@@ -1,9 +1,12 @@
 import { config } from "./config.js";
 import { prisma } from "./db.js";
 import { createApp } from "./app.js";
+import { Catalog } from "./anilist/catalog.js";
+import { HttpAniListApi } from "./anilist/client.js";
 
 const app = createApp({
   trustProxy: config.TRUST_PROXY,
+  catalog: new Catalog(new HttpAniListApi()),
   authLimits: {
     loginFailures: config.LOGIN_MAX_FAILURES,
     registrations: config.REGISTER_MAX_PER_HOUR,

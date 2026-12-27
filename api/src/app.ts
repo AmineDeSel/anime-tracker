@@ -3,6 +3,8 @@ import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
 import { loadUser } from "./auth/middleware.js";
 import { authRouter, type AuthLimits } from "./auth/routes.js";
+import type { Catalog } from "./anilist/catalog.js";
+import { catalogRouter } from "./routes/catalog.js";
 import { healthRouter, type DbCheck } from "./routes/health.js";
 import { sameOrigin } from "./security/sameOrigin.js";
 
@@ -11,6 +13,7 @@ export interface AppDeps {
   /** Nombre de proxys de confiance (Nginx en production). */
   trustProxy?: number;
   authLimits: AuthLimits;
+  catalog: Catalog;
 }
 
 export function createApp(deps: AppDeps) {
@@ -30,6 +33,7 @@ export function createApp(deps: AppDeps) {
   // Toutes les routes suivantes connaissent l'utilisateur connecté, s'il y en a un.
   app.use("/api", loadUser);
   app.use("/api/auth", authRouter(deps.authLimits));
+  app.use("/api", catalogRouter(deps.catalog));
 
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Ressource introuvable" });
