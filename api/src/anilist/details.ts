@@ -1,6 +1,7 @@
 import type { Catalog } from "./catalog.js";
 import { GENRES } from "./genres.js";
 import { compareByDate, resolveEntities, SeriesGraph } from "./series.js";
+import { availability } from "../tracking/rules.js";
 import { displayTitle, isExtra, isMovie, isSeason, type Media, type MediaFormat } from "./types.js";
 
 const GENRE_LABELS = new Map(GENRES.map((g) => [g.value, g.label]));
@@ -18,6 +19,9 @@ export interface Part {
   status: Media["status"];
   startYear: number | null;
   episodes: number | null;
+  /** RG-17, RG-19 : épisodes affichés (1 à shownEpisodes) et cochables (1 à releasedEpisodes). */
+  shownEpisodes: number;
+  releasedEpisodes: number;
 }
 
 export interface SeriesDetail {
@@ -53,21 +57,36 @@ function genresOf(media: Media[]): string[] {
   return [...new Set(media.flatMap((m) => m.genres))].map((g) => GENRE_LABELS.get(g) ?? g);
 }
 
-function part(m: Media): Part {
-  return { id: m.id, title: displayTitle(m), format: m.format, status: m.status, startYear: m.startYear, episodes: m.episodes };
-}
-
 function link(m: Media): Link {
   return { id: m.id, title: displayTitle(m), startYear: m.startYear };
 }
 
+/** Une série et ses fiches, telles qu'AniList les décrit. */
+export interface LoadedSeries {
+  id: number;
+  root: Media;
+  seasons: Media[];
+  extras: Media[];
+  films: Media[];
+  spinOffs: Media[];
+}
+
+/** Fiches dont les épisodes comptent pour RG-22 et RG-28 : les saisons, ou les OAV d'une série d'OAV (H11). */
+export function countedParts(s: LoadedSeries): Media[] {
+  return s.seasons.length > 0 ? s.seasons : s.extras;
+}
+
+/** Toutes les fiches dont l'utilisateur peut cocher les épisodes : saisons, OAV et spéciaux. */
+export function memberParts(s: LoadedSeries): Media[] {
+  return [...s.seasons, ...s.extras];
+}
+
 /**
- * Fiche série (RG-12 à RG-15). L'identifiant demandé peut être celui de n'importe quelle fiche
- * de la série : la réponse porte l'identifiant de la série (sa première saison), et le front
- * corrige l'adresse. Renvoie null si la fiche n'existe pas ou n'appartient à aucune série
+ * Charge une série (RG-12 à RG-15). L'identifiant demandé peut être celui de n'importe quelle
+ * fiche de la série. Renvoie null si la fiche n'existe pas ou n'appartient à aucune série
  * (un film, par exemple).
  */
-export async function seriesDetail(catalog: Catalog, id: number): Promise<SeriesDetail | null> {
+export async function loadSeries(catalog: Catalog, id: number): Promise<LoadedSeries | null> {
   const graph = new SeriesGraph(catalog);
   const entity = (await resolveEntities(catalog, [id], graph)).get(id);
   if (!entity || entity.kind !== "series") return null;
@@ -90,20 +109,43 @@ export async function seriesDetail(catalog: Catalog, id: number): Promise<Series
   }
   await graph.load([...filmIds, ...spinOffIds]);
   const loaded = (ids: Set<number>) =>
-    [...ids].map((i) => graph.get(i)).filter((m): m is Media => !!m).sort(compareByDate).map(link);
+    [...ids].map((i) => graph.get(i)).filter((m): m is Media => !!m).sort(compareByDate);
 
-  const root = entity.root;
-  return {
-    id: entity.id,
-    title: displayTitle(root),
-    image: root.coverImage,
-    synopsis: root.description,
-    genres: genresOf(seasons.length > 0 ? seasons : [root, ...extras]),
-    seasons: seasons.map(part),
-    extras: extras.map(part),
-    films: loaded(filmIds),
-    spinOffs: loaded(spinOffIds),
+  return { id: entity.id, root: entity.root, seasons, extras, films: loaded(filmIds), spinOffs: loaded(spinOffIds) };
+}
+
+/** Fiche série telle que l'API la renvoie (RG-14), avec les épisodes affichés et cochables à `now`. */
+export function seriesView(s: LoadedSeries, now: number): SeriesDetail {
+  const part = (m: Media): Part => {
+    const a = availability(m, now);
+    return {
+      id: m.id,
+      title: displayTitle(m),
+      format: m.format,
+      status: m.status,
+      startYear: m.startYear,
+      episodes: m.episodes,
+      shownEpisodes: a.shown,
+      releasedEpisodes: a.released,
+    };
   };
+  return {
+    id: s.id,
+    title: displayTitle(s.root),
+    image: s.root.coverImage,
+    synopsis: s.root.description,
+    genres: genresOf(s.seasons.length > 0 ? s.seasons : [s.root, ...s.extras]),
+    seasons: s.seasons.map(part),
+    extras: s.extras.map(part),
+    films: s.films.map(link),
+    spinOffs: s.spinOffs.map(link),
+  };
+}
+
+/** Fiche série complète (sans les données de l'utilisateur). */
+export async function seriesDetail(catalog: Catalog, id: number): Promise<SeriesDetail | null> {
+  const s = await loadSeries(catalog, id);
+  return s ? seriesView(s, Date.now()) : null;
 }
 
 /** Fiche film (RG-16). Renvoie null si la fiche n'existe pas ou n'est pas un film. */
