@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 // En dev, le front appelle /api/... sur le même domaine et Vite relaie vers l'API.
-// Pas de CORS à ouvrir : en production, Nginx fera le même relais.
+// Pas de CORS à ouvrir : en production, Nginx fera le même relais (avec proxy_set_header Host $host).
 const apiTarget = process.env.API_URL ?? "http://localhost:3000";
 
 export default defineConfig({
@@ -11,7 +11,9 @@ export default defineConfig({
     host: true,
     port: 5173,
     proxy: {
-      "/api": apiTarget,
+      // changeOrigin: false conserve l'en-tête Host du navigateur : l'API le compare à
+      // l'en-tête Origin pour bloquer les requêtes d'autres sites (CSRF).
+      "/api": { target: apiTarget, changeOrigin: false },
     },
   },
 });

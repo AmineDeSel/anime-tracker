@@ -1,21 +1,28 @@
-import { useEffect, useState } from "react";
-
-type ApiState = "chargement" | "ok" | "base indisponible" | "API injoignable";
+import { Link } from "react-router";
+import { useAuth } from "../auth/AuthContext";
 
 export function HomePage() {
-  const [api, setApi] = useState<ApiState>("chargement");
-
-  useEffect(() => {
-    fetch("/api/health")
-      .then((res) => setApi(res.ok ? "ok" : "base indisponible"))
-      .catch(() => setApi("API injoignable"));
-  }, []);
-
+  const { user } = useAuth();
   return (
-    <section>
+    <section className="hero">
       <h1>Suivez vos animes, épisode par épisode</h1>
       <p>Les saisons sont regroupées en séries pour un suivi simple.</p>
-      <p className="muted">État du service : {api}</p>
+      <div className="actions">
+        {user ? (
+          <Link className="button" to="/ma-liste">
+            Voir ma liste
+          </Link>
+        ) : (
+          <>
+            <Link className="button" to="/inscription">
+              Créer un compte
+            </Link>
+            <Link className="button button-secondary" to="/connexion">
+              Se connecter
+            </Link>
+          </>
+        )}
+      </div>
     </section>
   );
 }

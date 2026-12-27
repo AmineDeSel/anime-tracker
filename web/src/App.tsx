@@ -1,18 +1,29 @@
 import { Route, Routes } from "react-router";
+import { AuthProvider } from "./auth/AuthContext";
+import { GuestOnly, RequireAuth } from "./auth/RequireAuth";
+import { Header } from "./components/Header";
 import { HomePage } from "./pages/HomePage";
+import { LoginPage } from "./pages/LoginPage";
+import { MyListPage } from "./pages/MyListPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
+import { RegisterPage } from "./pages/RegisterPage";
 
 export function App() {
   return (
-    <div className="app">
-      <header className="app-header">
-        <span className="app-title">Anime tracker</span>
-      </header>
-      <main className="app-main">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="*" element={<p>Page introuvable.</p>} />
-        </Routes>
-      </main>
-    </div>
+    <AuthProvider>
+      <div className="app">
+        <Header />
+        <main className="app-main">
+          <Routes>
+            {/* RG-04 : seules l'accueil, l'inscription et la connexion sont publiques. */}
+            <Route path="/" element={<HomePage />} />
+            <Route path="/inscription" element={<GuestOnly><RegisterPage /></GuestOnly>} />
+            <Route path="/connexion" element={<GuestOnly><LoginPage /></GuestOnly>} />
+            <Route path="/ma-liste" element={<RequireAuth><MyListPage /></RequireAuth>} />
+            <Route path="*" element={<RequireAuth><NotFoundPage /></RequireAuth>} />
+          </Routes>
+        </main>
+      </div>
+    </AuthProvider>
   );
 }
