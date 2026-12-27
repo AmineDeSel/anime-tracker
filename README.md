@@ -2,7 +2,7 @@
 
 Webapp de suivi d'animes : catalogue [AniList](https://anilist.co), saisons regroupées en séries, suivi épisode par épisode.
 
-La spécification fonctionnelle (oracle de la recette) est dans [`docs/`](docs/). Notes de version : [`docs/notes-de-version/`](docs/notes-de-version/). Le travail de QA (plan de test, cas de test, automatisation) vit dans le dépôt `anime-tracker-qa`.
+La spécification fonctionnelle (oracle de la recette) est dans [`docs/`](docs/). Notes de version : [`docs/notes-de-version/`](docs/notes-de-version/). Pour lancer et tester l'application en local : [guide QA](docs/guide-qa.md). Le travail de QA (plan de test, cas de test, automatisation) vit dans le dépôt `anime-tracker-qa`.
 
 ## Lancer l'application en local
 
