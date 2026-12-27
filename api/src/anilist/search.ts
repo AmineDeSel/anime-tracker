@@ -1,11 +1,15 @@
 import type { Catalog } from "./catalog.js";
 import type { SearchParams } from "./client.js";
-import { entityYears, resolveEntities, type Entity } from "./series.js";
+import { entityYears, resolveEntities, SeriesGraph, type Entity } from "./series.js";
 import { displayTitle, type Media } from "./types.js";
 
 export const RESULTS_PER_PAGE = 20; // RG-11
-/** Garde-fou : nombre maximal de pages AniList (50 fiches chacune) parcourues pour une recherche. */
-export const MAX_ANILIST_PAGES = 20;
+/**
+ * Garde-fou : nombre maximal de pages AniList (50 fiches chacune) parcourues pour une recherche,
+ * soit 200 fiches. Chaque page coûte une requête, plus l'exploration des suites : au-delà, une
+ * seule recherche risquerait d'épuiser le quota d'AniList (30 requêtes par minute en mode dégradé).
+ */
+export const MAX_ANILIST_PAGES = 4;
 
 export type SearchQuery =
   | { mode: "name"; text: string; year?: number; page: number }
@@ -25,11 +29,20 @@ export interface SearchResult {
   hasNextPage: boolean;
 }
 
-/** RG-08 : un titre romaji, anglais ou natif contient le texte, sans tenir compte de la casse. */
+/**
+ * Forme de comparaison : sans majuscules ni accents (RG-08). Seuls les accents latins
+ * (diacritiques U+0300 à U+036F) sont retirés : les signes des kanas japonais (dakuten)
+ * ne sont pas des accents et restent distincts (が ≠ か).
+ */
+export function foldText(text: string): string {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+/** RG-08 : un titre romaji, anglais ou natif contient le texte, sans tenir compte des majuscules ni des accents. */
 export function titleMatches(media: Media, text: string): boolean {
-  const needle = text.toLowerCase();
+  const needle = foldText(text);
   return [media.title.romaji, media.title.english, media.title.native].some(
-    (t) => t !== null && t.toLowerCase().includes(needle),
+    (t) => t !== null && foldText(t).includes(needle),
   );
 }
 
@@ -63,6 +76,7 @@ export async function searchCatalog(catalog: Catalog, query: SearchQuery): Promi
   const seen = new Set<string>();
   let anilistPage = 1;
   let more = true;
+  const graph = new SeriesGraph(catalog); // fiches partagées entre les pages AniList
 
   while (entities.length < wanted && more && anilistPage <= MAX_ANILIST_PAGES) {
     const page = await catalog.searchPage(params, anilistPage);
@@ -78,7 +92,7 @@ export async function searchCatalog(catalog: Catalog, query: SearchQuery): Promi
       });
     }
 
-    const resolved = await resolveEntities(catalog, ids);
+    const resolved = await resolveEntities(catalog, ids, graph);
     for (const id of ids) {
       const entity = resolved.get(id);
       if (!entity) continue;

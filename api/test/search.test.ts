@@ -68,20 +68,86 @@ describe("regroupement en séries (RG-09, RG-12, RG-13, RG-15, H1, H11)", () => 
     ]);
   });
 
-  it("une chaîne de saisons reliée seulement par un film forme deux séries (Q-08)", async () => {
+  it("deux saisons reliées par l'intermédiaire d'un film forment une seule série, sans le film (RG-12 V1.6)", async () => {
     const anilist = new FakeAniList().add(
       media(1, "TV", "Kimetsu S1", 2019, [["SEQUEL", 2]]),
       media(2, "MOVIE", "Kimetsu Movie", 2020, [["PREQUEL", 1], ["SEQUEL", 3]]),
       media(3, "TV", "Kimetsu S2", 2021, [["PREQUEL", 2]]),
     );
-    anilist.results = [1, 2, 3];
+    anilist.results = [3, 2, 1];
     const a = await loggedIn(anilist);
     const res = await a.get("/api/search").query({ q: "kimetsu" });
-    expect(res.body.items.map((i: { kind: string; id: number }) => `${i.kind}:${i.id}`)).toEqual([
-      "series:1",
-      "film:2",
-      "series:3",
-    ]);
+    expect(res.body.items.map((i: { kind: string; id: number }) => `${i.kind}:${i.id}`)).toEqual(["series:1", "film:2"]);
+  });
+
+  it("deux saisons reliées par l'intermédiaire d'un OAV forment une seule série", async () => {
+    const anilist = new FakeAniList().add(
+      media(1, "TV", "Saga S1", 2010, [["SEQUEL", 2]]),
+      media(2, "OVA", "Saga OVA", 2011, [["PREQUEL", 1], ["SEQUEL", 3]]),
+      media(3, "TV", "Saga S2", 2012, [["PREQUEL", 2]]),
+    );
+    anilist.results = [3];
+    const a = await loggedIn(anilist);
+    const res = await a.get("/api/search").query({ q: "saga" });
+    expect(res.body.items.map((i: { id: number }) => i.id)).toEqual([1]);
+  });
+
+  it("deux films à la suite ne relient pas deux saisons", async () => {
+    const anilist = new FakeAniList().add(
+      media(1, "TV", "Long S1", 2010, [["SEQUEL", 2]]),
+      media(2, "MOVIE", "Long Movie 1", 2011, [["PREQUEL", 1], ["SEQUEL", 3]]),
+      media(3, "MOVIE", "Long Movie 2", 2012, [["PREQUEL", 2], ["SEQUEL", 4]]),
+      media(4, "TV", "Long S2", 2013, [["PREQUEL", 3]]),
+    );
+    anilist.results = [4];
+    const a = await loggedIn(anilist);
+    const res = await a.get("/api/search").query({ q: "long" });
+    expect(res.body.items.map((i: { id: number }) => i.id)).toEqual([4]);
+  });
+
+  it("un spécial relié seulement à un spécial rattaché rejoint la série (H1 V1.6)", async () => {
+    const anilist = aotFixture().add(
+      media(146984, "SPECIAL", "Shingeki Final Chapters 1", 2023, [["PREQUEL", 104578], ["SEQUEL", 162314]]),
+      media(162314, "SPECIAL", "Shingeki Final Chapters 2", 2023, [["PREQUEL", 146984]]),
+    );
+    anilist.results = [162314];
+    const a = await loggedIn(anilist);
+    const res = await a.get("/api/search").query({ q: "final chapters" });
+    expect(res.body.items.map((i: { id: number }) => i.id)).toEqual([16498]);
+  });
+
+  it("une chaîne d'OAV reliée à aucune saison forme une seule série, identifiée par la plus ancienne (H11)", async () => {
+    const anilist = new FakeAniList().add(
+      media(10, "OVA", "Hellsing Ultimate 2", 2007, [["PREQUEL", 11]]),
+      media(11, "OVA", "Hellsing Ultimate 1", 2006, [["SEQUEL", 10]]),
+    );
+    anilist.results = [10, 11];
+    const a = await loggedIn(anilist);
+    const res = await a.get("/api/search").query({ q: "hellsing" });
+    expect(res.body.items).toEqual([expect.objectContaining({ kind: "series", id: 11, startYear: 2006 })]);
+  });
+
+  it("un OAV relié à deux séries rejoint celle de la saison reliée la plus ancienne", async () => {
+    const anilist = new FakeAniList().add(
+      media(1, "TV", "Cross A", 2015),
+      media(2, "TV", "Cross B", 2010),
+      media(3, "OVA", "Cross OVA", 2016, [["CHARACTER", 1], ["CHARACTER", 2]]),
+    );
+    anilist.results = [3];
+    const a = await loggedIn(anilist);
+    const res = await a.get("/api/search").query({ q: "cross" });
+    expect(res.body.items.map((i: { id: number }) => i.id)).toEqual([2]);
+  });
+
+  it("un OAV relié par spin-off ne rejoint pas la série (RG-13)", async () => {
+    const anilist = new FakeAniList().add(
+      media(1, "TV", "Main Show", 2015, [["SPIN_OFF", 2]]),
+      media(2, "OVA", "Main Show Chibi", 2016, [["SPIN_OFF", 1]]),
+    );
+    anilist.results = [2];
+    const a = await loggedIn(anilist);
+    const res = await a.get("/api/search").query({ q: "main show" });
+    expect(res.body.items.map((i: { id: number }) => i.id)).toEqual([2]);
   });
 
   it("exclut les fiches adulte (H2)", async () => {
@@ -112,6 +178,27 @@ describe("recherche par nom (RG-07, RG-08, RG-10)", () => {
     const a = await loggedIn(anilist);
     const res = await a.get("/api/search").query({ q });
     expect(res.body.items).toHaveLength(1);
+  });
+
+  it("ne tient pas compte des accents (RG-08 V1.6)", async () => {
+    const anilist = new FakeAniList().add(
+      media(1, "TV", "Pokémon", 1997),
+      media(2, "TV", "Pokemon Horizons", 2023),
+    );
+    anilist.results = [1, 2];
+    const a = await loggedIn(anilist);
+    expect((await a.get("/api/search").query({ q: "pokemon" })).body.items).toHaveLength(2);
+    expect((await a.get("/api/search").query({ q: "POKÉMON" })).body.items).toHaveLength(2);
+  });
+
+  it("distingue les kanas avec et sans dakuten (が n'est pas un accent)", async () => {
+    const anilist = new FakeAniList().add(
+      media(1, "TV", "x", 2000, [], { title: { romaji: "Gakkou", english: null, native: "がっこう" } }),
+    );
+    anilist.results = [1];
+    const a = await loggedIn(anilist);
+    expect((await a.get("/api/search").query({ q: "かっこう" })).body.items).toHaveLength(0);
+    expect((await a.get("/api/search").query({ q: "がっこう" })).body.items).toHaveLength(1);
   });
 
   it.each([["a"], [" a "], [""]])("refuse moins de 2 caractères : « %s »", async (q) => {
