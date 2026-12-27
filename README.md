@@ -20,6 +20,21 @@ docker compose up --build
 
 Le code de `api/` et `web/` est rechargé à chaud. Pour tout arrêter : `docker compose down` (ajouter `-v` pour effacer aussi la base).
 
+## Limitation des tentatives (ENF-08)
+
+Par défaut, l'API refuse la connexion après 10 échecs en 15 minutes depuis une même adresse IP, et l'inscription au-delà de 20 par heure. Les tests automatisés partent tous de la même adresse : pour ne pas être bloqués, ils peuvent relever ces seuils au lancement.
+
+| Variable | Défaut | Rôle |
+| --- | --- | --- |
+| `LOGIN_MAX_FAILURES` | 10 | Échecs de connexion autorisés par adresse IP et par fenêtre de 15 minutes |
+| `REGISTER_MAX_PER_HOUR` | 20 | Inscriptions autorisées par adresse IP et par heure |
+
+```bash
+LOGIN_MAX_FAILURES=1000 REGISTER_MAX_PER_HOUR=1000 docker compose up -d
+```
+
+Les compteurs sont gardés en mémoire : redémarrer l'API (`docker compose restart api`) les remet à zéro. Pour tester ENF-08 lui-même, garder les valeurs par défaut.
+
 ## Structure
 
 | Dossier | Contenu |

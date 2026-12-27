@@ -6,7 +6,7 @@ export const USERNAME_RULE =
 // RG-02 : au moins 8 caractères, au moins une lettre et un chiffre.
 export const PASSWORD_RULE =
   "Le mot de passe doit faire au moins 8 caractères et contenir au moins une lettre et un chiffre.";
-// Borne haute technique, hors spec (voir docs/questions-dev.md, Q-03).
+// RG-02 : 128 caractères au plus.
 export const PASSWORD_MAX = 128;
 export const PASSWORD_TOO_LONG = `Le mot de passe ne doit pas dépasser ${PASSWORD_MAX} caractères.`;
 
@@ -31,7 +31,7 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(256),
 });
 
-/** Le nom servant à l'unicité et à la connexion : insensible à la casse (Q-01). */
+/** Le nom servant à l'unicité et à la connexion : insensible à la casse (RG-01, RG-38). */
 export function usernameKey(username: string): string {
   return username.toLowerCase();
 }

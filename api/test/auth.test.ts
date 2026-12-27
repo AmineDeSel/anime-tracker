@@ -136,7 +136,19 @@ describe("connexion (RG-38, RG-03)", () => {
     }
     const res = await request(app).post("/api/auth/login").send(VALID);
     expect(res.status).toBe(429);
-    expect(res.body.error).toMatch(/Trop de tentatives/);
+    expect(res.body.error).toBe("Trop de tentatives. Réessayez dans quelques minutes.");
+  });
+});
+
+describe("limite d'inscriptions (ENF-08)", () => {
+  it("refuse l'inscription au-delà du seuil avec le même message", async () => {
+    const app = testApp({ authLimits: { loginFailures: 1000, registrations: 2 } });
+    expect((await register({ username: "user_1", password: "motdepasse1" }, app)).status).toBe(201);
+    expect((await register({ username: "user_2", password: "motdepasse1" }, app)).status).toBe(201);
+    const res = await register({ username: "user_3", password: "motdepasse1" }, app);
+    expect(res.status).toBe(429);
+    expect(res.body.error).toBe("Trop de tentatives. Réessayez dans quelques minutes.");
+    expect(await prisma.user.count()).toBe(2);
   });
 });
 
