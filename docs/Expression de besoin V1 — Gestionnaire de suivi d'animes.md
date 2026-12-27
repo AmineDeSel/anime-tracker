@@ -4,7 +4,7 @@
 
 ## Statut du document
 
-Version 1.4 du 27 décembre 2026. La version 1.1 a été réécrite par le PO après la perte de la version 1.0. Les décisions de la V1.0 sont reprises ; la numérotation des RG et des hypothèses est nouvelle.
+Version 1.5 du 27 décembre 2026. La version 1.1 a été réécrite par le PO après la perte de la version 1.0. Les décisions de la V1.0 sont reprises ; la numérotation des RG et des hypothèses est nouvelle.
 
 | Rôle | Qui | Responsabilité |
 | --- | --- | --- |
@@ -53,13 +53,13 @@ La V1 compte 38 règles, numérotées RG-01 à RG-38 et regroupées par module. 
 
 ### Compte
 
-- **RG-01** Un visiteur crée un compte avec un nom d'utilisateur et un mot de passe. Le nom d'utilisateur est unique, fait 3 à 20 caractères et ne contient que des lettres, des chiffres et le tiret bas.
-- **RG-02** Le mot de passe fait au moins 8 caractères et contient au moins une lettre et un chiffre.
+- **RG-01** Un visiteur crée un compte avec un nom d'utilisateur et un mot de passe. Le nom d'utilisateur est unique, fait 3 à 20 caractères et ne contient que des lettres, des chiffres et le tiret bas. L'unicité ne tient pas compte des majuscules : « Amine » et « amine » ne peuvent pas coexister. Les lettres autorisées sont celles de A à Z, sans accent, en majuscule ou en minuscule. Le nom est affiché tel qu'il a été saisi. Une fois le compte créé, l'utilisateur est connecté et arrive sur « Ma liste ». Une inscription refusée affiche, sous le champ concerné, « Le nom d'utilisateur doit faire de 3 à 20 caractères : lettres, chiffres et tiret bas uniquement. » ou « Ce nom d'utilisateur est déjà pris. ».
+- **RG-02** Le mot de passe fait au moins 8 caractères et contient au moins une lettre et un chiffre. Il fait au plus 128 caractères. Toute lettre compte, accentuée ou non. Les espaces sont acceptés et conservés, y compris en début et en fin. Un mot de passe refusé affiche, sous le champ, « Le mot de passe doit faire au moins 8 caractères et contenir au moins une lettre et un chiffre. » ou « Le mot de passe ne doit pas dépasser 128 caractères. ».
 - **RG-03** En cas d'échec de connexion, le message est « Identifiant ou mot de passe incorrect », sans préciser lequel des deux est faux.
-- **RG-04** Toutes les pages sauf l'accueil, l'inscription et la connexion nécessitent d'être connecté. Un visiteur non connecté est redirigé vers la connexion.
+- **RG-04** Toutes les pages sauf l'accueil, l'inscription et la connexion nécessitent d'être connecté. Un visiteur non connecté est redirigé vers la connexion. C'est aussi le cas sur une adresse qui n'existe pas. Après la connexion, l'utilisateur arrive sur la page qu'il avait demandée si elle appartient à l'application, sinon sur « Ma liste » ; il n'est jamais renvoyé vers un autre site. Un utilisateur connecté qui ouvre la connexion ou l'inscription est renvoyé vers « Ma liste ». Sur une adresse qui n'existe pas, il voit « Page introuvable ».
 - **RG-05** Un utilisateur ne peut consulter ni modifier les données d'un autre utilisateur. Une tentative affiche « Page introuvable » et ne modifie rien.
-- **RG-06** L'utilisateur peut se déconnecter à tout moment.
-- **RG-38** Un utilisateur qui saisit son nom d'utilisateur et son mot de passe corrects est connecté.
+- **RG-06** L'utilisateur peut se déconnecter à tout moment. Une session dure 30 jours après la connexion, sans expiration pour inactivité. Après la déconnexion, l'utilisateur arrive sur l'accueil.
+- **RG-38** Un utilisateur qui saisit son nom d'utilisateur et son mot de passe corrects est connecté. La connexion ne tient pas compte des majuscules du nom d'utilisateur.
 
 ### Recherche
 
@@ -133,6 +133,7 @@ L'application est un site web utilisable sur téléphone et sur ordinateur, héb
 - **ENF-05** Si AniList ne répond pas ou refuse une requête, l'application affiche les données en cache si elles existent. Sinon, elle affiche « Catalogue momentanément indisponible, réessayez dans une minute ». Les données de l'utilisateur restent consultables.
 - **ENF-06** Les mots de passe sont stockés hachés, jamais en clair.
 - **ENF-07** L'application n'est accessible qu'en HTTPS.
+- **ENF-08** Après 10 échecs de connexion en 15 minutes depuis une même adresse IP, la connexion est refusée avec le message « Trop de tentatives. Réessayez dans quelques minutes. » jusqu'à la fin de la fenêtre de 15 minutes. Les connexions réussies ne comptent pas. Au-delà de 20 inscriptions en une heure depuis une même adresse IP, l'inscription est refusée avec le même message.
 
 ## Hypothèses du PO à challenger
 
@@ -156,6 +157,7 @@ Ces choix ont été faits par le PO sans validation. La QA peut les contester pe
 
 | Version | Date | Auteur | Changement |
 | --- | --- | --- | --- |
+| 1.5 | 27 décembre 2026 | PO | Réponses aux questions du dev sur le compte (Q-01 à Q-07 de `questions-dev.md`) : RG-01 (majuscules, lettres, après l'inscription, messages), RG-02 (128 caractères, lettres, espaces, messages), RG-04 (adresse inconnue, page après connexion, utilisateur connecté), RG-06 (durée de session, après la déconnexion), RG-38 (majuscules) ; ajout d'ENF-08 (limite de tentatives) |
 | 1.4 | 27 décembre 2026 | PO | Réponses aux questions de la QA sur les critères d'acceptation : RG-05 (accès refusé), RG-21 (renvoi à RG-22), RG-14 (série sans statut), RG-19 (nombre d'épisodes inconnu), RG-22 (priorité sur RG-21, réévaluation automatique), RG-23 (OAV et décochage complet), RG-24 (arrêt), RG-27 (filtre vide, pas de pagination), RG-28 (saison en diffusion), RG-29 (date de dernière modification) ; H5 intégrée à RG-19, H10 reformulée |
 | 1.3 | 21 décembre 2026 | PO | Suite à la revue QA : ajout de RG-38 (connexion) ; RG-08 (correspondance des titres), RG-14 (épisodes sur la fiche), RG-16 (plusieurs séries reliées), RG-21 (reprise d'une série arrêtée), RG-22, RG-23 et RG-28 (OAV et spéciaux exclus du calcul) ; H4 et H9 abandonnées, H11 ajoutée |
 | 1.2 | 12 novembre 2026 | PO | Ajout des exigences non fonctionnelles ENF-01 à ENF-07 (usage mobile, hébergement, indisponibilité d'AniList) ; H3 : cache en base |

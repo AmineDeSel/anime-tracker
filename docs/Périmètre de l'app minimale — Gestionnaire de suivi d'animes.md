@@ -23,7 +23,7 @@ Six modules, soit 32 des 38 règles de la V1.3, plus toutes les exigences non fo
 | Statuts | Wishlist, en cours, terminé, arrêté pour une série ; wishlist, vu pour un film | RG-20 à RG-26 |
 | Liste perso | Voir sa liste, la filtrer par statut, voir sa wishlist | RG-27 à RG-31 |
 
-Les exigences ENF-01 à ENF-07 s'appliquent dès l'app minimale : utilisation sur téléphone et sur PC, HTTPS, mots de passe hachés, comportement si AniList est indisponible.
+Les exigences ENF-01 à ENF-08 s'appliquent dès l'app minimale : utilisation sur téléphone et sur PC, HTTPS, mots de passe hachés, comportement si AniList est indisponible.
 
 ## Reporté
 
