@@ -90,5 +90,7 @@ describe("client AniList", () => {
     expect(plainText("<b>Hé</b> &quot;ok&quot; &#039;oui&#039;")).toBe("Hé \"ok\" 'oui'");
     expect(plainText(null)).toBeNull();
     expect(plainText("<br>")).toBeNull();
+    expect(plainText("Un<br> \n<br>\n<br>Deux")).toBe("Un\n\nDeux");
+    expect(plainText("Un<br>\n\r\n<br>Deux")).toBe("Un\n\nDeux");
   });
 });
