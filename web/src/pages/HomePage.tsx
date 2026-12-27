@@ -9,9 +9,14 @@ export function HomePage() {
       <p>Les saisons sont regroupées en séries pour un suivi simple.</p>
       <div className="actions">
         {user ? (
-          <Link className="button" to="/ma-liste">
-            Voir ma liste
-          </Link>
+          <>
+            <Link className="button" to="/recherche">
+              Rechercher un anime
+            </Link>
+            <Link className="button button-secondary" to="/ma-liste">
+              Voir ma liste
+            </Link>
+          </>
         ) : (
           <>
             <Link className="button" to="/inscription">

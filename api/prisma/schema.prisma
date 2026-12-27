@@ -36,3 +36,23 @@ model Session {
   @@index([userId])
   @@map("sessions")
 }
+
+// H3 : cache des fiches AniList, rafraîchies quand elles ont plus de 24 heures.
+// ENF-05 : si AniList ne répond pas, les fiches en cache servent, même anciennes.
+// On ne stocke du catalogue que ce cache : rien n'est modifié côté AniList.
+model AnilistMedia {
+  id        Int      @id
+  data      Json
+  fetchedAt DateTime @map("fetched_at")
+
+  @@map("anilist_media")
+}
+
+// Cache des réponses de recherche AniList (une page de résultats par clé) et de la liste des genres.
+model AnilistQuery {
+  key       String   @id
+  data      Json
+  fetchedAt DateTime @map("fetched_at")
+
+  @@map("anilist_queries")
+}

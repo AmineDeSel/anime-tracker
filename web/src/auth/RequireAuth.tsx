@@ -14,10 +14,28 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   return children;
 }
 
-/** Pages d'inscription et de connexion : inutiles une fois connecté. */
+/**
+ * RG-04 : après la connexion, on ne renvoie que vers une page de l'application
+ * (chemin commençant par un seul « / »), jamais vers un autre site ; sinon « Ma liste ».
+ */
+export function safeRedirect(from: unknown): string {
+  if (typeof from !== "string" || !from.startsWith("/") || from.startsWith("//") || from.includes("\\")) {
+    return "/ma-liste";
+  }
+  return from;
+}
+
+/**
+ * Pages d'inscription et de connexion : inutiles une fois connecté. Juste après la connexion,
+ * c'est aussi ce composant qui envoie vers la page demandée au départ (RG-04).
+ */
 export function GuestOnly({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+  const location = useLocation();
   if (user === undefined) return <p className="muted">Chargement…</p>;
-  if (user) return <Navigate to="/ma-liste" replace />;
+  if (user) {
+    const from = (location.state as { from?: unknown } | null)?.from;
+    return <Navigate to={safeRedirect(from)} replace />;
+  }
   return children;
 }

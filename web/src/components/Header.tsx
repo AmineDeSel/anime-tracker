@@ -20,6 +20,7 @@ export function Header() {
       <nav className="app-nav" aria-label="Navigation principale">
         {user ? (
           <>
+            <NavLink to="/recherche">Recherche</NavLink>
             <NavLink to="/ma-liste">Ma liste</NavLink>
             <span className="app-user" aria-label="Utilisateur connecté">
               {user.username}

@@ -190,3 +190,137 @@ a {
   border-radius: 6px;
   background: #fef3f2;
 }
+
+/* Recherche */
+.search-form {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.search-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.search-mode legend {
+  float: left;
+  margin-right: 0.5rem;
+  font-weight: 600;
+}
+
+.search-mode label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.search-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
+}
+
+.search-main {
+  flex: 1 1 16rem;
+}
+
+.search-year {
+  flex: 0 1 11rem;
+}
+
+.field select {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+}
+
+.search-submit {
+  align-self: flex-end;
+}
+
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.result-card img,
+.result-noimage {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 230 / 325;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #e5e7eb;
+}
+
+.result-card:hover .result-title {
+  text-decoration: underline;
+}
+
+.result-title {
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.result-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.badge {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-series {
+  background: #e0e7ff;
+  color: #2d3a8c;
+}
+
+.badge-film {
+  background: #fef3c7;
+  color: #8a5a00;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.pagination .button:disabled {
+  cursor: not-allowed;
+}
