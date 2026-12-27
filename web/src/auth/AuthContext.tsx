@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { api, setUnauthorizedHandler } from "../api";
+import { api, ApiError, setUnauthorizedHandler } from "../api";
 
 export interface User {
   username: string;
@@ -19,14 +19,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null | undefined>(undefined);
 
   useEffect(() => {
-    // Au chargement de l'app : y a-t-il déjà une session (cookie) ?
-    api<{ user: User }>("/auth/me")
-      .then((data) => setUser(data.user))
-      // 401 (pas de session) ou API injoignable : on affiche l'app en visiteur.
-      .catch(() => setUser(null));
+    // Y a-t-il déjà une session (cookie) ?
+    let unreachable = false;
+    const checkSession = () =>
+      api<{ user: User }>("/auth/me")
+        .then((data) => {
+          unreachable = false;
+          setUser(data.user);
+        })
+        // 401 (pas de session) ou API injoignable : on affiche l'app en visiteur.
+        .catch((err) => {
+          unreachable = err instanceof ApiError && err.status === 0;
+          setUser(null);
+        });
+    checkSession();
+    // Application ouverte hors ligne : la session est revérifiée quand le réseau revient.
+    const onOnline = () => {
+      if (unreachable) checkSession();
+    };
+    window.addEventListener("online", onOnline);
     // Toute réponse 401 ultérieure déconnecte l'interface (RG-04).
     setUnauthorizedHandler(() => setUser(null));
-    return () => setUnauthorizedHandler(null);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      setUnauthorizedHandler(null);
+    };
   }, []);
 
   const login = useCallback(async (username: string, password: string) => {
@@ -39,12 +56,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user);
   }, []);
 
+  // RG-06 : l'interface ne passe en visiteur qu'une fois la session fermée par le serveur.
+  // Si la demande échoue (réseau coupé), l'erreur remonte et l'utilisateur reste connecté :
+  // il ne doit pas se croire déconnecté alors que sa session est encore ouverte (appareil partagé).
   const logout = useCallback(async () => {
     try {
       await api("/auth/logout", { method: "POST" });
-    } finally {
-      setUser(null);
+    } catch (err) {
+      if (!(err instanceof ApiError && err.status === 401)) throw err; // 401 : session déjà fermée
     }
+    setUser(null);
   }, []);
 
   const value = useMemo(() => ({ user, login, register, logout }), [user, login, register, logout]);

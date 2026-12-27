@@ -75,10 +75,14 @@ function FilmStatusPanel({
   async function choose(value: FilmStatus | null) {
     setPending(true);
     setError(null);
+    // Affichage immédiat du choix ; la réponse de l'API le confirme, ou l'annule en cas de refus.
+    const before = status;
+    onChange(value);
     try {
       const res = await api<{ status: FilmStatus | null }>(`/films/${filmId}/status`, { method: "PUT", body: { status: value } });
       onChange(res.status);
     } catch (err) {
+      onChange(before);
       setError(err instanceof ApiError ? err.message : "Une erreur est survenue.");
     } finally {
       setPending(false);
