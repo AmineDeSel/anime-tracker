@@ -144,6 +144,26 @@ describe("ma liste (RG-27)", () => {
     expect(await prisma.userFilm.count()).toBe(1);
   });
 
+  it("une fiche supprimée par AniList n'est plus affichée ; le suivi est conservé et revient avec elle", async () => {
+    const { a, anilist } = await setup(fixture(), { ttlMs: 0 });
+    await a.put("/api/films/20/status").send({ status: "seen" });
+    await check(a, 10, 10, 1);
+    const film = anilist.db.get(20)!;
+    anilist.db.delete(20);
+    expect(keys(await list(a))).toEqual(["series:10"]);
+    expect((await a.get("/api/films/20")).status).toBe(404);
+    expect(await prisma.userFilm.count()).toBe(1);
+    anilist.db.set(20, film);
+    expect(keys(await list(a)).sort()).toEqual(["film:20", "series:10"]);
+  });
+
+  it("AniList indisponible : la liste est servie depuis le cache (ENF-05)", async () => {
+    const { a, anilist } = await setup(fixture(), { ttlMs: 0 });
+    await a.put("/api/films/20/status").send({ status: "seen" });
+    anilist.down = true;
+    expect(keys(await list(a))).toEqual(["film:20"]);
+  });
+
   it("réaligne une série dont l'identité a changé (nouvelle saison plus ancienne)", async () => {
     const { a } = await setup();
     await a.get("/api/series/1"); // fiches en cache
