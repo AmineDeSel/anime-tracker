@@ -31,7 +31,7 @@ services:
       DATABASE_URL: postgresql://anime:anime@db:5432/anime_tracker
       PRISMA_HIDE_UPDATE_MESSAGE: "1"
     # Applique les migrations, génère le client Prisma, puis lance l'API en rechargement à chaud.
-    command: sh -c "npx prisma migrate deploy && npx prisma generate && npm run dev"
+    command: sh -c "scripts/install-deps.sh && npx prisma migrate deploy && npx prisma generate && npm run dev"
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
@@ -45,7 +45,7 @@ services:
     build: ./web
     environment:
       API_URL: http://api:3000
-    command: npm run dev
+    command: sh -c "scripts/install-deps.sh && npm run dev"
     ports:
       - "127.0.0.1:5173:5173"
     volumes:

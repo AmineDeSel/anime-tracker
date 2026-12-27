@@ -4,5 +4,5 @@ WORKDIR /app
 RUN chown node:node /app
 USER node
 COPY --chown=node:node package.json package-lock.json ./
-RUN npm ci
+RUN npm ci && sha1sum package-lock.json > node_modules/.lock-hash
 COPY --chown=node:node . .
