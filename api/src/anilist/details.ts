@@ -1,7 +1,7 @@
 import type { Catalog } from "./catalog.js";
 import { GENRES } from "./genres.js";
 import { compareByDate, resolveEntities, SeriesGraph } from "./series.js";
-import { availability } from "../tracking/rules.js";
+import { availability, countedEpisodes } from "../tracking/rules.js";
 import { displayTitle, isExtra, isMovie, isSeason, type Media, type MediaFormat } from "./types.js";
 
 const GENRE_LABELS = new Map(GENRES.map((g) => [g.value, g.label]));
@@ -22,6 +22,8 @@ export interface Part {
   /** RG-17, RG-19 : épisodes affichés (1 à shownEpisodes) et cochables (1 à releasedEpisodes). */
   shownEpisodes: number;
   releasedEpisodes: number;
+  /** RG-28 : y de la progression « x / y » de la fiche (le prochain épisode annoncé n'est pas compté). */
+  countedEpisodes: number;
 }
 
 export interface SeriesDetail {
@@ -127,6 +129,7 @@ export function seriesView(s: LoadedSeries, now: number): SeriesDetail {
       episodes: m.episodes,
       shownEpisodes: a.shown,
       releasedEpisodes: a.released,
+      countedEpisodes: countedEpisodes(m, now),
     };
   };
   return {

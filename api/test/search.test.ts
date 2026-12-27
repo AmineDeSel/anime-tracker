@@ -42,7 +42,7 @@ describe("regroupement en séries (RG-09, RG-12, RG-13, RG-15, H1, H11)", () => 
     const res = await a.get("/api/search").query({ q: "shingeki" });
     expect(res.status).toBe(200);
     expect(res.body.items).toEqual([
-      { kind: "series", id: 16498, title: "Attack on Titan", image: "https://img.example/16498.jpg", startYear: 2013 },
+      { kind: "series", id: 16498, title: "Attack on Titan", image: "https://img.example/16498.jpg", startYear: 2013, myStatus: null },
     ]);
   });
 

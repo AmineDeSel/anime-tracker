@@ -5,6 +5,7 @@ import type { Catalog } from "../anilist/catalog.js";
 import { GENRE_VALUES, GENRES } from "../anilist/genres.js";
 import { searchCatalog, type SearchQuery } from "../anilist/search.js";
 import { CatalogUnavailableError } from "../anilist/types.js";
+import { statusesOf } from "../tracking/store.js";
 
 export const MIN_YEAR = 1900;
 export const maxYear = () => new Date().getFullYear() + 5;
@@ -70,7 +71,17 @@ export function catalogRouter(catalog: Catalog): Router {
       return;
     }
     try {
-      res.json(await searchCatalog(catalog, parsed.data));
+      const result = await searchCatalog(catalog, parsed.data);
+      // RG-30 : le statut de chaque résultat dans ma liste, pour proposer l'ajout en wishlist.
+      const ids = (kind: string) => result.items.filter((i) => i.kind === kind).map((i) => i.id);
+      const my = await statusesOf(req.user!.id, ids("series"), ids("film"));
+      res.json({
+        ...result,
+        items: result.items.map((i) => ({
+          ...i,
+          myStatus: (i.kind === "series" ? my.series.get(i.id) : my.films.get(i.id)) ?? null,
+        })),
+      });
     } catch (err) {
       // ENF-05 : AniList indisponible et rien en cache pour cette recherche.
       if (err instanceof CatalogUnavailableError) {

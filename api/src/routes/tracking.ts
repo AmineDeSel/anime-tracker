@@ -4,6 +4,7 @@ import { requireAuth } from "../auth/middleware.js";
 import type { Catalog } from "../anilist/catalog.js";
 import { filmDetail, loadSeries, seriesView, type LoadedSeries } from "../anilist/details.js";
 import { CatalogUnavailableError } from "../anilist/types.js";
+import { LIST_FILTERS, myList } from "../tracking/list.js";
 import {
   checkEpisode,
   filmStatus,
@@ -39,6 +40,7 @@ function handle(fn: Handler) {
   };
 }
 
+const listQuery = z.object({ status: z.enum(LIST_FILTERS).optional() });
 const seriesStatusBody = z.object({ status: z.enum(["wishlist", "dropped"]) });
 const filmStatusBody = z.object({ status: z.enum(["wishlist", "seen"]).nullable() });
 
@@ -57,6 +59,17 @@ export function trackingRouter(catalog: Catalog): Router {
     if (!s) res.status(404).json(NOT_FOUND);
     return s;
   }
+
+  // RG-27 à RG-29, RG-31 : GET /api/my-list?status=wishlist|watching|completed|dropped|seen
+  router.get(
+    "/my-list",
+    requireAuth,
+    handle(async (req, res) => {
+      const query = listQuery.safeParse(req.query);
+      if (!query.success) return void res.status(400).json({ error: "Filtre invalide." });
+      res.json({ items: await myList(catalog, req.user!.id, query.data.status) });
+    }),
+  );
 
   router.get(
     "/series/:id",
