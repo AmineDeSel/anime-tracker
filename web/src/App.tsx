@@ -7,6 +7,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { MyListPage } from "./pages/MyListPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { RegisterPage } from "./pages/RegisterPage";
+import { SearchPage } from "./pages/SearchPage";
 
 export function App() {
   return (
@@ -20,6 +21,7 @@ export function App() {
             <Route path="/inscription" element={<GuestOnly><RegisterPage /></GuestOnly>} />
             <Route path="/connexion" element={<GuestOnly><LoginPage /></GuestOnly>} />
             <Route path="/ma-liste" element={<RequireAuth><MyListPage /></RequireAuth>} />
+            <Route path="/recherche" element={<RequireAuth><SearchPage /></RequireAuth>} />
             <Route path="*" element={<RequireAuth><NotFoundPage /></RequireAuth>} />
           </Routes>
         </main>
