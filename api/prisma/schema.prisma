@@ -9,3 +9,30 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// RG-01 : le nom d'utilisateur est unique. L'unicité porte sur usernameKey (nom en minuscules),
+// pour que « Amine » et « amine » ne puissent pas coexister. Le nom est affiché tel que saisi.
+// ENF-06 : seul le haché argon2id du mot de passe est stocké.
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @db.VarChar(20)
+  usernameKey  String    @unique @map("username_key") @db.VarChar(20)
+  passwordHash String    @map("password_hash")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  sessions     Session[]
+
+  @@map("users")
+}
+
+// Une session par connexion. Le cookie contient un jeton aléatoire ; la base n'en stocke
+// que l'empreinte SHA-256 : une fuite de la base ne permet pas d'usurper une session.
+model Session {
+  id        String   @id @db.Char(64)
+  userId    Int      @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+  expiresAt DateTime @map("expires_at")
+
+  @@index([userId])
+  @@map("sessions")
+}
