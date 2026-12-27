@@ -40,6 +40,35 @@ export function availability(m: EpisodeSource, now: number): Availability {
   return { shown: total, released: total };
 }
 
+/**
+ * RG-28 : nombre d'épisodes d'une fiche dans la progression « x / y » : le nombre total
+ * annoncé par AniList ou, s'il est inconnu, le nombre d'épisodes sortis. Le prochain épisode
+ * annoncé, affiché mais pas encore sorti, n'est pas compté (Q-24, V1.8).
+ */
+export function countedEpisodes(m: EpisodeSource, now: number): number {
+  return m.episodes ?? availability(m, now).released;
+}
+
+export interface Progress {
+  watched: number;
+  total: number;
+}
+
+/**
+ * RG-28 : progression d'une série sur ses saisons (ou ses OAV pour une série d'OAV, H11).
+ * Un épisode coché qui n'existe plus chez AniList (nombre d'épisodes revu à la baisse) n'est pas compté.
+ */
+export function progress(parts: SeasonProgress[], now: number): Progress {
+  let watched = 0;
+  let total = 0;
+  for (const { source, watched: eps } of parts) {
+    const n = countedEpisodes(source, now);
+    total += n;
+    for (const ep of eps) if (ep <= n) watched++;
+  }
+  return { watched, total };
+}
+
 /** Une saison « en diffusion » selon AniList (glossaire). */
 export function isAiring(m: EpisodeSource): boolean {
   return m.status === "RELEASING";

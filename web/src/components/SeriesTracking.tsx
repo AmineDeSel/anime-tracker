@@ -11,6 +11,8 @@ export interface Part {
   episodes: number | null;
   shownEpisodes: number;
   releasedEpisodes: number;
+  /** RG-28 : y de la progression (le prochain épisode annoncé n'est pas compté). */
+  countedEpisodes: number;
 }
 
 export interface SeriesState {
@@ -163,7 +165,7 @@ export function PartList({
       <ol className="parts">
         {parts.map((p, index) => {
           const watched = new Set(state.watched[p.id] ?? []);
-          const seen = [...watched].filter((e) => e <= p.shownEpisodes).length;
+          const seen = [...watched].filter((e) => e <= p.countedEpisodes).length;
           return (
             <li key={p.id} className="part">
               <details open={openFirst && index === 0}>
@@ -175,7 +177,7 @@ export function PartList({
                   </span>
                   {p.shownEpisodes > 0 && (
                     <span className="part-progress">
-                      {seen} / {p.shownEpisodes} vus
+                      {seen} / {p.countedEpisodes} vus
                     </span>
                   )}
                 </summary>

@@ -1,9 +1,13 @@
-import { Link, NavLink, useNavigate } from "react-router";
+import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 
 export function Header() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  // RG-31 : la wishlist est ma liste filtrée sur « wishlist » ; les deux liens partagent la page.
+  const onList = location.pathname === "/ma-liste";
+  const onWishlist = onList && new URLSearchParams(location.search).get("statut") === "wishlist";
 
   async function onLogout() {
     // D'abord l'accueil (page publique), puis la fermeture de la session : sinon la page
@@ -21,7 +25,12 @@ export function Header() {
         {user ? (
           <>
             <NavLink to="/recherche">Recherche</NavLink>
-            <NavLink to="/ma-liste">Ma liste</NavLink>
+            <Link to="/ma-liste" className={onList && !onWishlist ? "active" : undefined} aria-current={onList && !onWishlist ? "page" : undefined}>
+              Ma liste
+            </Link>
+            <Link to="/ma-liste?statut=wishlist" className={onWishlist ? "active" : undefined} aria-current={onWishlist ? "page" : undefined}>
+              Wishlist
+            </Link>
             <span className="app-user" aria-label="Utilisateur connecté">
               {user.username}
             </span>

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   availability,
+  countedEpisodes,
   isComplete,
+  progress,
   statusAfterCheck,
   statusAfterRefresh,
   statusAfterUncheck,
@@ -84,5 +86,31 @@ describe("réévaluation automatique (RG-22, Q-27)", () => {
     ["completed", false, "completed"],
   ])("%s, série complète : %s → %s", (current, complete, expected) => {
     expect(statusAfterRefresh(current, complete)).toBe(expected);
+  });
+});
+
+describe("progression « x / y » (RG-28, Q-24)", () => {
+  it.each<[string, Partial<EpisodeSource>, number]>([
+    ["saison terminée de 12 épisodes", {}, 12],
+    ["en diffusion, 12 annoncés, 4 sortis", { status: "RELEASING", nextAiringEpisode: { episode: 5, airingAt: inHours(24) } }, 12],
+    ["nombre inconnu, épisode 1181 annoncé : y = épisodes sortis", { status: "RELEASING", episodes: null, nextAiringEpisode: { episode: 1181, airingAt: inHours(48) } }, 1180],
+    ["nombre inconnu, épisode 7 sorti (cache)", { status: "RELEASING", episodes: null, nextAiringEpisode: { episode: 7, airingAt: inHours(-2) } }, 7],
+    ["nombre inconnu, rien d'annoncé", { status: "RELEASING", episodes: null }, 0],
+    ["pas encore diffusée, 12 épisodes", { status: "NOT_YET_RELEASED" }, 12],
+  ])("%s → y = %i", (_cas, s, expected) => {
+    expect(countedEpisodes(src(s), NOW)).toBe(expected);
+  });
+
+  it("additionne les saisons et ne compte pas un épisode coché au-delà du nombre connu", () => {
+    const parts = [
+      { source: src({ episodes: 3 }), watched: new Set([1, 2, 3]) },
+      { source: src({ status: "RELEASING", episodes: null, nextAiringEpisode: { episode: 5, airingAt: inHours(1) } }), watched: new Set([1, 4]) },
+      { source: src({ episodes: 2 }), watched: new Set([1, 5]) }, // épisode 5 : AniList en annonce désormais 2
+    ];
+    expect(progress(parts, NOW)).toEqual({ watched: 6, total: 9 });
+  });
+
+  it("aucune saison : 0 / 0", () => {
+    expect(progress([], NOW)).toEqual({ watched: 0, total: 0 });
   });
 });

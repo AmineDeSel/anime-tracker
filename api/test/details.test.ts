@@ -60,7 +60,7 @@ describe("fiche série (RG-12 à RG-15)", () => {
     expect(res.body.extras.map((p: { id: number }) => p.id)).toEqual([11, 10, 12]);
     expect(res.body.seasons[2]).toEqual({
       id: 3, title: "Saga 3", format: "ONA", status: "RELEASING", startYear: 2019, episodes: null,
-      shownEpisodes: 0, releasedEpisodes: 0,
+      shownEpisodes: 0, releasedEpisodes: 0, countedEpisodes: 0,
     });
   });
 

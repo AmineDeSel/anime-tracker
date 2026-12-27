@@ -51,3 +51,18 @@ export const FILM_STATUS_LABELS: Record<FilmStatus, string> = {
 };
 
 export const NOT_IN_LIST = "Pas dans ma liste";
+
+/** Statut d'une série ou d'un film, quel que soit son type. */
+export function statusLabel(kind: "series" | "film", status: SeriesStatus | FilmStatus): string {
+  return kind === "series" ? SERIES_STATUS_LABELS[status as SeriesStatus] : FILM_STATUS_LABELS[status as FilmStatus];
+}
+
+/** RG-27, RG-31 : filtres de ma liste, avec leur valeur dans l'adresse (?statut=...) et dans l'API. */
+export const LIST_FILTERS = [
+  { slug: "", api: null, label: "Tout" },
+  { slug: "wishlist", api: "wishlist", label: "Wishlist" },
+  { slug: "en-cours", api: "watching", label: "En cours" },
+  { slug: "termine", api: "completed", label: "Terminé" },
+  { slug: "arrete", api: "dropped", label: "Arrêté" },
+  { slug: "vu", api: "seen", label: "Vu" },
+] as const;

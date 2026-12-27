@@ -4,7 +4,7 @@
 
 ## Statut du document
 
-Version 1.7 du 27 décembre 2026. La version 1.1 a été réécrite par le PO après la perte de la version 1.0. Les décisions de la V1.0 sont reprises ; la numérotation des RG et des hypothèses est nouvelle.
+Version 1.8 du 27 décembre 2026. La version 1.1 a été réécrite par le PO après la perte de la version 1.0. Les décisions de la V1.0 sont reprises ; la numérotation des RG et des hypothèses est nouvelle.
 
 | Rôle | Qui | Responsabilité |
 | --- | --- | --- |
@@ -84,30 +84,30 @@ La V1 compte 38 règles, numérotées RG-01 à RG-38 et regroupées par module. 
 
 - **RG-17** Les épisodes de chaque saison, OAV ou spécial sont numérotés de 1 à N.
 - **RG-18** L'utilisateur coche ou décoche librement les épisodes, dans n'importe quel ordre.
-- **RG-19** Pour une saison en diffusion, seuls les épisodes sortis sont cochables. Les suivants sont affichés mais désactivés. Si AniList ne donne pas le nombre d'épisodes, les épisodes sortis sont déduits du prochain épisode annoncé ; si AniList ne donne ni l'un ni l'autre, aucun épisode n'est affiché.
+- **RG-19** Pour une saison en diffusion, seuls les épisodes sortis sont cochables. Les suivants sont affichés mais désactivés. Si AniList ne donne pas le nombre d'épisodes, les épisodes sortis sont déduits du prochain épisode annoncé ; si AniList ne donne ni l'un ni l'autre, aucun épisode n'est affiché. Une saison en diffusion sans prochain épisode annoncé a tous ses épisodes connus cochables. Un épisode annoncé dont l'heure de diffusion est passée compte comme sorti. Quand le nombre d'épisodes est inconnu, la fiche affiche les épisodes sortis puis le prochain épisode annoncé, désactivé. Une saison pas encore diffusée affiche ses épisodes, tous désactivés. Cocher un épisode non sorti est refusé avec le message « Cet épisode n'est pas encore sorti. ».
 
 ### Statuts d'une série
 
 - **RG-20** Une série a l'un des statuts suivants : wishlist, en cours, terminé, arrêté. Une série sans statut n'est pas dans ma liste.
-- **RG-21** Quand l'utilisateur coche un épisode d'une série sans statut, en wishlist ou arrêtée, la série passe en cours, sauf si RG-22 s'applique.
-- **RG-22** Quand tous les épisodes des saisons de la série sont cochés et qu'aucune de ses saisons n'est en diffusion, la série passe à terminé. Les OAV et spéciaux ne comptent pas. Cette règle l'emporte sur RG-21 : une série sans statut, en wishlist ou arrêtée dont l'utilisateur coche le dernier épisode manquant de ses saisons, alors qu'aucune n'est en diffusion, passe directement à terminé. La condition est aussi réévaluée à chaque rafraîchissement des données AniList : une série dont la dernière saison termine sa diffusion passe alors à terminé sans action de l'utilisateur.
-- **RG-23** Quand l'utilisateur décoche un épisode d'une saison d'une série terminée, la série repasse en cours. Décocher un épisode d'OAV ou de spécial ne change pas le statut. Une série en cours reste en cours même si tous ses épisodes sont décochés.
-- **RG-24** L'utilisateur peut passer manuellement une série en cours à arrêté. Ce choix n'est proposé que pour une série en cours. Une série arrêtée conserve ses épisodes cochés.
-- **RG-25** L'utilisateur peut retirer une série de sa liste après confirmation. Son statut et ses épisodes cochés sont alors supprimés.
+- **RG-21** Quand l'utilisateur coche un épisode d'une série sans statut, en wishlist ou arrêtée, la série passe en cours, sauf si RG-22 s'applique. Cela vaut aussi pour un épisode d'OAV ou de spécial. C'est ainsi que l'utilisateur reprend une série arrêtée : aucun bouton « Reprendre » n'est proposé.
+- **RG-22** Quand tous les épisodes des saisons de la série sont cochés et qu'aucune de ses saisons n'est en diffusion, la série passe à terminé. Les OAV et spéciaux ne comptent pas. Cette règle l'emporte sur RG-21 : une série sans statut, en wishlist ou arrêtée dont l'utilisateur coche le dernier épisode manquant de ses saisons, alors qu'aucune n'est en diffusion, passe directement à terminé. Pour une série en cours seulement, la condition est aussi réévaluée quand l'utilisateur affiche la fiche de la série ou ma liste, d'après les données AniList en cache : une série dont la dernière saison a terminé sa diffusion passe alors à terminé sans autre action. Une série ne peut pas passer à terminé tant qu'une de ses saisons a un nombre d'épisodes inconnu ou n'est pas encore sortie.
+- **RG-23** Quand l'utilisateur décoche un épisode d'une saison d'une série terminée, la série repasse en cours. Décocher un épisode d'OAV ou de spécial ne change pas le statut. Une série en cours reste en cours même si tous ses épisodes sont décochés. Seul le décochage d'un épisode de saison fait quitter le statut terminé : cocher un épisode d'une série terminée, ou l'ajout d'une nouvelle saison par AniList, ne change pas son statut.
+- **RG-24** L'utilisateur peut passer manuellement une série en cours à arrêté. Ce choix n'est proposé que pour une série en cours. Une série arrêtée conserve ses épisodes cochés. Une demande d'arrêt d'une série qui n'est pas en cours est refusée avec le message « Seule une série en cours peut être arrêtée. ».
+- **RG-25** L'utilisateur peut retirer une série de sa liste après confirmation. Son statut et ses épisodes cochés sont alors supprimés. La confirmation affiche « Retirer « titre » de ma liste ? Son statut et ses épisodes cochés seront supprimés. », avec les boutons « Retirer » et « Annuler ».
 
 ### Statuts d'un film
 
-- **RG-26** Un film est en wishlist, vu ou hors liste. L'utilisateur change ce statut manuellement.
+- **RG-26** Un film est en wishlist, vu ou hors liste. L'utilisateur change ce statut manuellement. Passer un film hors liste ne demande pas de confirmation.
 
 ### Ma liste
 
 - **RG-27** Ma liste affiche les séries et les films ayant un statut, filtrables par statut. Un filtre sans résultat affiche « Aucun élément ». Ma liste n'est pas paginée.
-- **RG-28** Pour chaque série, ma liste affiche la progression sous la forme « x / y épisodes vus ». Seuls les épisodes des saisons sont comptés, pas ceux des OAV et spéciaux. Pour une saison en diffusion, y compte le nombre total d'épisodes annoncé par AniList ou, s'il est inconnu, le nombre d'épisodes sortis.
-- **RG-29** Ma liste est triée par date de dernière modification, de la plus récente à la plus ancienne. La date de dernière modification d'un élément change quand l'utilisateur l'ajoute à sa liste, coche ou décoche un de ses épisodes, ou change son statut. Un changement de statut automatique (RG-22) ne la modifie pas.
+- **RG-28** Pour chaque série, ma liste affiche la progression sous la forme « x / y épisodes vus ». Seuls les épisodes des saisons sont comptés, pas ceux des OAV et spéciaux. Pour une saison en diffusion, y compte le nombre total d'épisodes annoncé par AniList ou, s'il est inconnu, le nombre d'épisodes sortis. La progression affichée sur la fiche série suit le même calcul : le prochain épisode annoncé n'est pas compté.
+- **RG-29** Ma liste est triée par date de dernière modification, de la plus récente à la plus ancienne. La date de dernière modification d'un élément change quand l'utilisateur l'ajoute à sa liste, coche ou décoche un de ses épisodes, ou change son statut. Un changement de statut automatique (RG-22) ne la modifie pas. Cocher un épisode déjà coché ne change ni l'épisode ni cette date.
 
 ### Wishlist
 
-- **RG-30** L'utilisateur ajoute en wishlist une série sans statut ou un film hors liste, depuis sa fiche ou depuis les résultats de recherche.
+- **RG-30** L'utilisateur ajoute en wishlist une série sans statut ou un film hors liste, depuis sa fiche ou depuis les résultats de recherche. L'ajout en wishlist d'une série qui a déjà un statut est refusé avec le message « Cette série est déjà dans votre liste. ».
 - **RG-31** La wishlist est la vue de ma liste filtrée sur le statut wishlist.
 
 ### Favoris
@@ -157,6 +157,7 @@ Ces choix ont été faits par le PO sans validation. La QA peut les contester pe
 
 | Version | Date | Auteur | Changement |
 | --- | --- | --- | --- |
+| 1.8 | 27 décembre 2026 | PO | Réponses aux questions du dev sur le suivi des épisodes et des statuts (Q-24 à Q-31) : RG-19 (cas de diffusion, refus), RG-21 (OAV, reprise d'une série arrêtée), RG-22 (réévaluation des séries en cours à l'affichage, saisons inconnues ou à venir), RG-23 (série terminée), RG-24, RG-25, RG-26, RG-29 et RG-30 (messages, confirmations, double envoi), RG-28 (progression de la fiche) |
 | 1.7 | 27 décembre 2026 | PO | Réponses aux questions du dev sur les fiches (Q-18 à Q-23) et suite de Q-14 : RG-08 (200 fiches au plus), RG-12 (une seule fiche intermédiaire, relations AniList reprises telles quelles), RG-13 (spin-off, libellé des liens), RG-14 (genres, synopsis), RG-15 et RG-16 (libellé des liens), RG-16 (film hors liste) ; H1 exclut le spin-off |
 | 1.6 | 27 décembre 2026 | PO | Réponses aux questions du dev sur la recherche et les fiches (Q-08 à Q-17 de `questions-dev.md`) : glossaire (saison, série), RG-07 (années acceptées), RG-08 (accents, espaces, message, longueur maximale, limite connue), RG-09 (série trouvée par une de ses fiches), RG-10 (titre affiché, année inconnue), RG-11 (ordre, pagination), RG-12 (saisons reliées par un film ou un OAV), ENF-05 (pas d'avertissement) ; H1, H6, H7 et H11 précisées |
 | 1.5 | 27 décembre 2026 | PO | Réponses aux questions du dev sur le compte (Q-01 à Q-07 de `questions-dev.md`) : RG-01 (majuscules, lettres, après l'inscription, messages), RG-02 (128 caractères, lettres, espaces, messages), RG-04 (adresse inconnue, page après connexion, utilisateur connecté), RG-06 (durée de session, après la déconnexion), RG-38 (majuscules) ; ajout d'ENF-08 (limite de tentatives) |

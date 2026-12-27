@@ -105,6 +105,49 @@ export async function seriesState(userId: number, s: LoadedSeries): Promise<Seri
   });
 }
 
+/**
+ * RG-22 (Q-27) depuis ma liste : réévalue une série en cours d'après ses saisons comptées,
+ * dans une transaction (un épisode décoché entre-temps dans un autre onglet est pris en compte).
+ * Renvoie le statut après réévaluation. La date de dernière modification ne change pas (RG-29).
+ */
+export async function refreshListedSeries(userId: number, seriesId: number, counted: Media[]): Promise<SeriesStatus | null> {
+  return serializable(async (tx) => {
+    const row = await tx.userSeries.findUnique({ where: { userId_seriesId: { userId, seriesId } } });
+    if (!row) return null;
+    const current = row.status as SeriesStatus;
+    if (current !== "watching") return current;
+    const episodes = await tx.watchedEpisode.findMany({
+      where: { userId, mediaId: { in: counted.map((m) => m.id) } },
+      select: { mediaId: true, episode: true },
+    });
+    const watched = new Map<number, Set<number>>();
+    for (const e of episodes) {
+      if (!watched.has(e.mediaId)) watched.set(e.mediaId, new Set());
+      watched.get(e.mediaId)!.add(e.episode);
+    }
+    const done = isComplete(counted.map((m) => ({ source: m, watched: watched.get(m.id) ?? new Set() })));
+    const status = statusAfterRefresh(current, done)!;
+    if (status !== current) await saveStatus(tx, userId, seriesId, status, false);
+    return status;
+  });
+}
+
+/** RG-30 : statut de l'utilisateur pour des séries et des films (résultats de recherche). */
+export async function statusesOf(userId: number, seriesIds: number[], filmIds: number[]) {
+  const [series, films] = await Promise.all([
+    seriesIds.length === 0
+      ? []
+      : prisma.userSeries.findMany({ where: { userId, seriesId: { in: seriesIds } }, select: { seriesId: true, status: true } }),
+    filmIds.length === 0
+      ? []
+      : prisma.userFilm.findMany({ where: { userId, filmId: { in: filmIds } }, select: { filmId: true, status: true } }),
+  ]);
+  return {
+    series: new Map(series.map((r) => [r.seriesId, r.status as SeriesStatus])),
+    films: new Map(films.map((r) => [r.filmId, r.status as FilmStatus])),
+  };
+}
+
 /** RG-18, RG-19, RG-21, RG-22 : cocher un épisode. */
 export async function checkEpisode(userId: number, s: LoadedSeries, mediaId: number, episode: number, now: number) {
   const part = findPart(s, mediaId);

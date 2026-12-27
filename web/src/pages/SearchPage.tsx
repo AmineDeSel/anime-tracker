@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { api, ApiError } from "../api";
+import { statusLabel, type FilmStatus, type SeriesStatus } from "../catalogLabels";
 
 interface SearchItem {
   kind: "series" | "film";
@@ -8,6 +9,8 @@ interface SearchItem {
   title: string;
   image: string | null;
   startYear: number | null;
+  /** RG-30 : statut dans ma liste, null si l'élément n'y est pas. */
+  myStatus: SeriesStatus | FilmStatus | null;
 }
 
 interface SearchResult {
@@ -238,21 +241,60 @@ export function SearchPage() {
   );
 }
 
-/** RG-10 : titre, image, type (série ou film) et année de début. */
+/** RG-10 : titre, image, type (série ou film) et année de début ; RG-30 : ajout en wishlist. */
 function ResultCard({ item }: { item: SearchItem }) {
   const href = item.kind === "series" ? `/serie/${item.id}` : `/film/${item.id}`;
+  const titleId = useId();
+  const [status, setStatus] = useState(item.myStatus);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function addToWishlist() {
+    setBusy(true);
+    setError(null);
+    try {
+      const path = item.kind === "series" ? `/series/${item.id}/status` : `/films/${item.id}/status`;
+      await api(path, { method: "PUT", body: { status: "wishlist" } });
+      setStatus("wishlist");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Une erreur est survenue.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <Link to={href} className="result-card">
-      {item.image ? (
-        <img src={item.image} alt="" loading="lazy" referrerPolicy="no-referrer" width={230} height={325} />
-      ) : (
-        <div className="result-noimage" aria-hidden="true" />
-      )}
-      <span className="result-title">{item.title}</span>
-      <span className="result-meta">
-        <span className={`badge badge-${item.kind}`}>{item.kind === "series" ? "Série" : "Film"}</span>
-        <span>{item.startYear ?? "Année inconnue"}</span>
-      </span>
-    </Link>
+    <div className="result-card">
+      <Link to={href} className="result-link">
+        {item.image ? (
+          <img src={item.image} alt="" loading="lazy" referrerPolicy="no-referrer" width={230} height={325} />
+        ) : (
+          <div className="result-noimage" aria-hidden="true" />
+        )}
+        <span className="result-title" id={titleId}>
+          {item.title}
+        </span>
+        <span className="result-meta">
+          <span className={`badge badge-${item.kind}`}>{item.kind === "series" ? "Série" : "Film"}</span>
+          <span>{item.startYear ?? "Année inconnue"}</span>
+        </span>
+      </Link>
+      <div className="result-actions" aria-live="polite">
+        {status ? (
+          <span className="result-status" data-testid="result-status">
+            Dans ma liste : {statusLabel(item.kind, status)}
+          </span>
+        ) : (
+          <button type="button" className="button button-secondary button-small" disabled={busy} onClick={addToWishlist} aria-describedby={titleId}>
+            Ajouter à ma wishlist
+          </button>
+        )}
+        {error && (
+          <p className="form-error form-error-small" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
