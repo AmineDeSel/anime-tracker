@@ -16,6 +16,7 @@ export interface CatalogOptions {
  *
  * - Donnée en cache depuis moins de 24 h : servie sans appeler AniList.
  * - Sinon : on interroge AniList et on met le cache à jour.
+ * - Fiche absente de la réponse d'AniList (supprimée) : retirée du cache.
  * - AniList indisponible : on sert la donnée en cache même ancienne ; s'il n'y en a pas,
  *   CatalogUnavailableError (« Catalogue momentanément indisponible... »).
  *
@@ -55,6 +56,13 @@ export class Catalog {
         const fetched = await this.api.byIds(toFetch);
         await this.store(fetched);
         for (const m of fetched) cached.set(m.id, { id: m.id, data: m as never, fetchedAt: this.now() });
+        // Fiche supprimée par AniList : sa copie en cache n'est plus servie (RG-27, V1.9).
+        // Les données de suivi de l'utilisateur ne sont pas touchées.
+        const gone = toFetch.filter((id) => !fetched.some((m) => m.id === id) && cached.has(id));
+        if (gone.length > 0) {
+          await prisma.anilistMedia.deleteMany({ where: { id: { in: gone } } });
+          for (const id of gone) cached.delete(id);
+        }
       } catch (err) {
         if (!(err instanceof CatalogUnavailableError)) throw err;
         // ENF-05 : repli sur le cache ; impossible si une fiche demandée n'y a jamais été.
