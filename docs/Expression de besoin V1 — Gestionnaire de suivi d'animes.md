@@ -4,7 +4,7 @@
 
 ## Statut du document
 
-Version 1.9 du 27 décembre 2026. La version 1.1 a été réécrite par le PO après la perte de la version 1.0. Les décisions de la V1.0 sont reprises ; la numérotation des RG et des hypothèses est nouvelle.
+Version 1.10 du 27 décembre 2026. La version 1.1 a été réécrite par le PO après la perte de la version 1.0. Les décisions de la V1.0 sont reprises ; la numérotation des RG et des hypothèses est nouvelle.
 
 | Rôle | Qui | Responsabilité |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ La V1 compte 38 règles, numérotées RG-01 à RG-38 et regroupées par module. 
 - **RG-03** En cas d'échec de connexion, le message est « Identifiant ou mot de passe incorrect », sans préciser lequel des deux est faux.
 - **RG-04** Toutes les pages sauf l'accueil, l'inscription et la connexion nécessitent d'être connecté. Un visiteur non connecté est redirigé vers la connexion. C'est aussi le cas sur une adresse qui n'existe pas. Après la connexion, l'utilisateur arrive sur la page qu'il avait demandée si elle appartient à l'application, sinon sur « Ma liste » ; il n'est jamais renvoyé vers un autre site. Un utilisateur connecté qui ouvre la connexion ou l'inscription est renvoyé vers « Ma liste ». Sur une adresse qui n'existe pas, il voit « Page introuvable ».
 - **RG-05** Un utilisateur ne peut consulter ni modifier les données d'un autre utilisateur. Une tentative affiche « Page introuvable » et ne modifie rien.
-- **RG-06** L'utilisateur peut se déconnecter à tout moment. Une session dure 30 jours après la connexion, sans expiration pour inactivité. Après la déconnexion, l'utilisateur arrive sur l'accueil.
+- **RG-06** L'utilisateur peut se déconnecter à tout moment. Une session dure 30 jours après la connexion, sans expiration pour inactivité. Après la déconnexion, l'utilisateur arrive sur l'accueil. Si la déconnexion échoue, l'utilisateur reste connecté et voit « Déconnexion impossible : vérifiez votre connexion et réessayez. ».
 - **RG-38** Un utilisateur qui saisit son nom d'utilisateur et son mot de passe corrects est connecté. La connexion ne tient pas compte des majuscules du nom d'utilisateur.
 
 ### Recherche
@@ -101,7 +101,7 @@ La V1 compte 38 règles, numérotées RG-01 à RG-38 et regroupées par module. 
 
 ### Ma liste
 
-- **RG-27** Ma liste affiche les séries et les films ayant un statut, filtrables par statut. Un filtre sans résultat affiche « Aucun élément ». Ma liste n'est pas paginée. Les filtres proposés sont Tout, Wishlist, En cours, Terminé, Arrêté et Vu : Wishlist concerne les séries et les films, Vu les films seulement, En cours, Terminé et Arrêté les séries seulement. Le filtre choisi figure dans l'adresse de la page ; un filtre inconnu affiche toute la liste. Chaque élément affiche son image, son titre (lien vers sa fiche), son type, son année de début et son statut ; le nombre d'éléments affichés est indiqué au-dessus de la liste. Une liste vide sans filtre affiche « Aucun élément » et un lien « Rechercher un anime ». Un élément dont la fiche a disparu du catalogue AniList (supprimée, ou devenue adulte, H2) n'est plus affiché ; son suivi est conservé et réapparaît si la fiche revient.
+- **RG-27** Ma liste affiche les séries et les films ayant un statut, filtrables par statut. Un filtre sans résultat affiche « Aucun élément ». Ma liste n'est pas paginée. Les filtres proposés sont Tout, Wishlist, En cours, Terminé, Arrêté et Vu : Wishlist concerne les séries et les films, Vu les films seulement, En cours, Terminé et Arrêté les séries seulement. Le filtre choisi figure dans l'adresse de la page ; un filtre inconnu affiche toute la liste. Chaque élément affiche son image, son titre (lien vers sa fiche), son type, son année de début et son statut ; le nombre d'éléments affichés est indiqué au-dessus de la liste. Une liste vide sans filtre affiche « Aucun élément » et un lien « Rechercher un anime ». Un élément dont la fiche a disparu du catalogue AniList (supprimée, ou devenue adulte, H2) n'est plus affiché ; son suivi est conservé et réapparaît si la fiche revient. La fiche d'un élément supprimé du catalogue affiche « Page introuvable ».
 - **RG-28** Pour chaque série, ma liste affiche la progression sous la forme « x / y épisodes vus ». Seuls les épisodes des saisons sont comptés, pas ceux des OAV et spéciaux. Pour une saison en diffusion, y compte le nombre total d'épisodes annoncé par AniList ou, s'il est inconnu, le nombre d'épisodes sortis. La progression affichée sur la fiche série suit le même calcul : le prochain épisode annoncé n'est pas compté. Un épisode coché qu'AniList ne compte plus n'est pas compté : x ne dépasse jamais y.
 - **RG-29** Ma liste est triée par date de dernière modification, de la plus récente à la plus ancienne. La date de dernière modification d'un élément change quand l'utilisateur l'ajoute à sa liste, coche ou décoche un de ses épisodes, ou change son statut. Un changement de statut automatique (RG-22) ne la modifie pas. Cocher un épisode déjà coché ne change ni l'épisode ni cette date. Deux éléments modifiés au même instant sont affichés séries d'abord, puis par identifiant AniList.
 
@@ -127,9 +127,9 @@ La V1 compte 38 règles, numérotées RG-01 à RG-38 et regroupées par module. 
 L'application est un site web utilisable sur téléphone et sur ordinateur, hébergé en ligne.
 
 - **ENF-01** L'application s'utilise dans un navigateur, sur téléphone et sur ordinateur, sans application à installer.
-- **ENF-02** Toutes les pages sont utilisables sans défilement horizontal pour une largeur d'écran de 360 à 1920 pixels.
+- **ENF-02** Toutes les pages sont utilisables sans défilement horizontal pour une largeur d'écran de 360 à 1920 pixels. Sur téléphone, les éléments à toucher (liens de l'en-tête, boutons, filtres, cases d'épisodes, choix du statut d'un film) font au moins 44 pixels de haut.
 - **ENF-03** Navigateurs supportés : dernières versions de Chrome, Firefox et Edge sur ordinateur, Chrome sur Android, Safari sur iOS.
-- **ENF-04** L'application peut être ajoutée à l'écran d'accueil d'un téléphone (PWA).
+- **ENF-04** L'application peut être ajoutée à l'écran d'accueil d'un téléphone (PWA). Installée, l'application s'appelle « Anime tracker » et s'ouvre en plein écran, sans barre d'adresse, sur « Ma liste », ou sur la connexion si l'utilisateur n'est pas connecté. Hors ligne, elle affiche « Vous êtes hors ligne. L'application a besoin d'Internet pour afficher et enregistrer votre suivi. » ; aucune donnée de l'utilisateur n'est gardée sur l'appareil pour être consultée hors ligne. Quand le réseau revient, l'utilisateur retrouve la page demandée.
 - **ENF-05** Si AniList ne répond pas ou refuse une requête, l'application affiche les données en cache si elles existent. Sinon, elle affiche « Catalogue momentanément indisponible, réessayez dans une minute ». Les données de l'utilisateur restent consultables. Aucun avertissement n'indique que les données affichées viennent du cache.
 - **ENF-06** Les mots de passe sont stockés hachés, jamais en clair.
 - **ENF-07** L'application n'est accessible qu'en HTTPS.
@@ -157,6 +157,7 @@ Ces choix ont été faits par le PO sans validation. La QA peut les contester pe
 
 | Version | Date | Auteur | Changement |
 | --- | --- | --- | --- |
+| 1.10 | 27 décembre 2026 | PO | Réponses aux questions du dev sur la PWA, la déconnexion et les navigateurs (Q-37 à Q-40) et suite de Q-36 : RG-06 (échec de la déconnexion), RG-27 (fiche supprimée), ENF-02 (taille des éléments à toucher), ENF-04 (application installée, hors ligne) |
 | 1.9 | 27 décembre 2026 | PO | Réponses aux questions du dev sur ma liste (Q-32 à Q-36) : RG-27 (filtres, contenu d'un élément, liste vide, fiche disparue), RG-28 (épisode en trop), RG-29 (égalité de dates), RG-30 (résultat déjà dans ma liste), RG-31 (accès à la wishlist) |
 | 1.8 | 27 décembre 2026 | PO | Réponses aux questions du dev sur le suivi des épisodes et des statuts (Q-24 à Q-31) : RG-19 (cas de diffusion, refus), RG-21 (OAV, reprise d'une série arrêtée), RG-22 (réévaluation des séries en cours à l'affichage, saisons inconnues ou à venir), RG-23 (série terminée), RG-24, RG-25, RG-26, RG-29 et RG-30 (messages, confirmations, double envoi), RG-28 (progression de la fiche) |
 | 1.7 | 27 décembre 2026 | PO | Réponses aux questions du dev sur les fiches (Q-18 à Q-23) et suite de Q-14 : RG-08 (200 fiches au plus), RG-12 (une seule fiche intermédiaire, relations AniList reprises telles quelles), RG-13 (spin-off, libellé des liens), RG-14 (genres, synopsis), RG-15 et RG-16 (libellé des liens), RG-16 (film hors liste) ; H1 exclut le spin-off |
