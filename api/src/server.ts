@@ -3,6 +3,7 @@ import { prisma } from "./db.js";
 import { createApp } from "./app.js";
 
 const app = createApp({
+  trustProxy: config.TRUST_PROXY,
   checkDb: async () => {
     await prisma.$queryRaw`SELECT 1`;
   },

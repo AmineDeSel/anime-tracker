@@ -31,7 +31,13 @@ Le code de `api/` et `web/` est rechargé à chaud. Pour tout arrêter : `docker
 ## Commandes utiles (dans `api/`)
 
 ```bash
-npm test                 # tests unitaires du dev (Vitest)
+npm test                 # tests du dev (Vitest), base de test dédiée : lancer d'abord `docker compose up -d db`
 npm run typecheck        # vérification des types
 npm run prisma:migrate   # crée une migration après un changement de schéma (base lancée)
 ```
+
+## Notes pour la production
+
+- `NODE_ENV=production` : cookie de session `__Host-sid`, réservé au HTTPS (ENF-07).
+- `TRUST_PROXY=1` derrière Nginx, pour que la limitation des tentatives de connexion voie la vraie adresse IP du client.
+- Nginx doit transmettre l'en-tête `Host` d'origine (`proxy_set_header Host $host;`) : l'API le compare à l'en-tête `Origin` pour bloquer les requêtes venant d'autres sites.
