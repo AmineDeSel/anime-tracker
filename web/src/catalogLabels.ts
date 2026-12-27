@@ -33,3 +33,21 @@ export function durationLabel(minutes: number | null): string {
   const m = minutes % 60;
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
+
+export type SeriesStatus = "wishlist" | "watching" | "completed" | "dropped";
+export type FilmStatus = "wishlist" | "seen";
+
+/** RG-14, RG-20 : statut d'une série ; RG-16, RG-26 : statut d'un film. */
+export const SERIES_STATUS_LABELS: Record<SeriesStatus, string> = {
+  wishlist: "Wishlist",
+  watching: "En cours",
+  completed: "Terminé",
+  dropped: "Arrêté",
+};
+
+export const FILM_STATUS_LABELS: Record<FilmStatus, string> = {
+  wishlist: "Wishlist",
+  seen: "Vu",
+};
+
+export const NOT_IN_LIST = "Pas dans ma liste";

@@ -5,8 +5,8 @@ interface Props {
   image: string | null;
   genres: string[];
   facts: ReactNode;
-  /** RG-14 / RG-16 : statut de l'utilisateur. */
-  status: string;
+  /** RG-14 / RG-16 : statut de l'utilisateur et actions possibles. */
+  status: ReactNode;
   synopsis: string | null;
 }
 
@@ -28,9 +28,7 @@ export function DetailHeader({ title, image, genres, facts, status, synopsis }: 
             ))}
           </ul>
         )}
-        <p className="detail-status">
-          <span className="muted">Mon statut :</span> <strong>{status}</strong>
-        </p>
+        <div className="detail-status">{status}</div>
         {synopsis ? <p className="synopsis">{synopsis}</p> : <p className="muted">Pas de synopsis.</p>}
       </div>
     </div>

@@ -1,18 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { episodesLabel, FORMAT_LABELS, STATUS_LABELS, yearLabel } from "../catalogLabels";
+import { yearLabel } from "../catalogLabels";
+import { PartList, SeriesStatusPanel, type Part, type SeriesState } from "../components/SeriesTracking";
 import { DetailHeader } from "../components/DetailHeader";
 import { useDetail } from "../components/useDetail";
 import { NotFoundPage } from "./NotFoundPage";
-
-interface Part {
-  id: number;
-  title: string;
-  format: string | null;
-  status: string | null;
-  startYear: number | null;
-  episodes: number | null;
-}
 
 interface CatalogLink {
   id: number;
@@ -30,13 +22,19 @@ interface SeriesDetail {
   extras: Part[];
   films: CatalogLink[];
   spinOffs: CatalogLink[];
+  my: SeriesState;
 }
 
-/** Fiche série (RG-12 à RG-15). */
+/** Fiche série (RG-12 à RG-15), suivi des épisodes et statut (RG-17 à RG-25). */
 export function SeriesPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const detail = useDetail<SeriesDetail>(`/series/${encodeURIComponent(id)}`);
+  // Données de l'utilisateur, mises à jour par chaque action (cocher, statut...).
+  const [my, setMy] = useState<SeriesState | null>(null);
+  useEffect(() => {
+    setMy(detail.state === "ok" ? detail.data.my : null);
+  }, [detail]);
 
   // Adresse d'une saison ou d'un OAV : on affiche l'adresse de la série (sa première saison).
   useEffect(() => {
@@ -48,6 +46,7 @@ export function SeriesPage() {
   if (detail.state === "error") return <p className="form-error" role="alert">{detail.message}</p>;
 
   const s = detail.data;
+  const state = my ?? s.my;
   const firstYear = s.seasons[0]?.startYear ?? s.extras[0]?.startYear ?? null;
   return (
     <article className="detail">
@@ -60,36 +59,15 @@ export function SeriesPage() {
             <span className="badge badge-series">Série</span> {yearLabel(firstYear)}
           </>
         }
-        status="Pas dans ma liste"
+        status={<SeriesStatusPanel seriesId={s.id} title={s.title} state={state} onChange={setMy} />}
         synopsis={s.synopsis}
       />
 
-      <PartList title="Saisons" parts={s.seasons} />
-      <PartList title="OAV et spéciaux" parts={s.extras} />
+      <PartList title="Saisons" parts={s.seasons} seriesId={s.id} state={state} onChange={setMy} openFirst />
+      <PartList title="OAV et spéciaux" parts={s.extras} seriesId={s.id} state={state} onChange={setMy} openFirst={s.seasons.length === 0} />
       <LinkList title="Films" links={s.films} to={(l) => `/film/${l.id}`} />
       <LinkList title="Spin-offs" links={s.spinOffs} to={(l) => `/serie/${l.id}`} />
     </article>
-  );
-}
-
-/** RG-14 : saisons, puis OAV et spéciaux, par ordre de diffusion. */
-function PartList({ title, parts }: { title: string; parts: Part[] }) {
-  if (parts.length === 0) return null;
-  return (
-    <section className="detail-section">
-      <h2>{title}</h2>
-      <ol className="parts">
-        {parts.map((p) => (
-          <li key={p.id} className="part">
-            <span className="part-title">{p.title}</span>
-            <span className="part-meta">
-              {p.format && FORMAT_LABELS[p.format]} · {yearLabel(p.startYear)} · {episodesLabel(p.episodes)}
-              {p.status && STATUS_LABELS[p.status] && <span className="part-status"> · {STATUS_LABELS[p.status]}</span>}
-            </span>
-          </li>
-        ))}
-      </ol>
-    </section>
   );
 }
 
